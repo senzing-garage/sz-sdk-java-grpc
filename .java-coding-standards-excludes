@@ -1,0 +1,7 @@
+# gitignore-style excludes consumed by .java-coding-standards/tooling/scripts/
+# format scripts via --exclude-from. Add project-specific generated or
+# vendored files to skip.
+#
+# Generated sources (protobuf stubs, and the InstallUtilities and
+# OperatingSystemFamily copies repackaged from the sz-sdk-java
+# submodule) are written under target/ and are not scanned.

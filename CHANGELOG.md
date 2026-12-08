@@ -83,12 +83,38 @@ and this can be released as 1.0.2.
   harness's `InstallLocations` check failed every test class with
   `InvalidInstallationException` against `staging-v4`; it now checks
   for the config files 4.5.0 still installs.
+- Further advanced the `sz-sdk-java` submodule pointer from `c22225b`
+  to `de29ea5` to pick up `Stop requiring defaultGNRCP.config in the
+  test install check (#418)` and `Adopt java-coding-standards 0.8.0
+  and fix javadoc snippet markup (#420)`, along with the submodule's
+  own dependency bumps and `SzCoreEnvironment` locking fixes.
 - Loosened the `RUNTIME_SENZING_VERSION` static-block strip regex in
   the `copy-install-utilities` maven-replacer-plugin execution
   (`static \{` → `static\s*\{`) to match the reformatted `static\n{`
   form now present upstream. The
   `verify-install-utilities-strip` antrun guardrail flagged the
   mismatch on the initial build attempt.
+
+#### Java coding standards
+
+- Adopted the shared
+  [senzing-garage/java-coding-standards](https://github.com/senzing-garage/java-coding-standards)
+  repo as a git submodule at `.java-coding-standards/` pinned to
+  `0.8.0`, and reformatted all Java sources under `src/` with its
+  tree-sitter formatter (`format_file.py`).
+- The `checkstyle` profile now uses the shared
+  `senzing-checkstyle.xml` and also checks test sources
+  (`includeTestSourceDirectory`). Split one long assertion message
+  literal in the engine tests and removed an unused import so test
+  sources pass the 80-column limit.
+- Removed the copied-in standards artifacts the submodule supersedes:
+  `checkstyle.xml`, `checkstyle-suppressions.xml`,
+  `.claude/java-coding-standards.md`, `.claude/scripts/fix_*.py` and
+  `.vscode/java-formatter.xml`. Project-specific checkstyle
+  suppressions now go in `checkstyle-suppressions-local.xml`.
+- Added the `sz-sdk-java-grpc-faq` MCP server (`.mcp.json`), the
+  `/init-java` slash command, Claude Code format/checkstyle hooks,
+  and VS Code format-on-save and format tasks.
 
 #### Build-only updates
 

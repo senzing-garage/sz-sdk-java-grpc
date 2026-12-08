@@ -936,11 +936,12 @@ public final class Sz$1Grpc {]]></value>
             <artifactId>maven-checkstyle-plugin</artifactId>
             <version>3.6.0</version>
             <configuration>
-              <configLocation>checkstyle.xml</configLocation>
+              <configLocation>${project.basedir}/.java-coding-standards/checkstyle/senzing-checkstyle.xml</configLocation>
+              <encoding>UTF-8</encoding>
               <consoleOutput>true</consoleOutput>
               <failsOnError>true</failsOnError>
               <linkXRef>false</linkXRef>
-              <suppressionsLocation>checkstyle-suppressions.xml</suppressionsLocation>
+              <includeTestSourceDirectory>true</includeTestSourceDirectory>
             </configuration>
             <executions>
               <execution>

@@ -121,7 +121,6 @@
     "CHANGELOG.md",
     "Makefile",
     "pom.xml",
-    "checkstyle.xml",
-    "java-formatter.xml"
+    ".java-coding-standards/**"
   ]
 }
