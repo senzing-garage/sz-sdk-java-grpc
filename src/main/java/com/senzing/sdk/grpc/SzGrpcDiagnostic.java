@@ -2,12 +2,9 @@ package com.senzing.sdk.grpc;
 
 import com.senzing.sdk.SzDiagnostic;
 import com.senzing.sdk.SzException;
-
 import com.senzing.sdk.grpc.proto.SzDiagnosticGrpc;
-
 import static com.senzing.sdk.grpc.proto.SzDiagnosticGrpc.*;
 import static com.senzing.sdk.grpc.proto.SzDiagnosticProto.*;
-
 import io.grpc.Channel;
 
 /**
@@ -27,24 +24,23 @@ public class SzGrpcDiagnostic implements SzDiagnostic
 
     /**
      * Package-access constructor.
-     * 
+     *
      * @param environment the {@link SzGrpcEnvironment} with which to construct.
      */
     SzGrpcDiagnostic(SzGrpcEnvironment environment)
     {
         this.env = environment;
-        
+
         Channel channel = this.env.getChannel();
 
         this.blockingStub = SzDiagnosticGrpc.newBlockingStub(channel);
     }
 
     /**
-     * Gets the underlying {@link SzDiagnosticBlockingStub}
-     * for this instance.
+     * Gets the underlying {@link SzDiagnosticBlockingStub} for this instance.
      *
-     * @return The underlying {@link SzDiagnosticBlockingStub}
-     *         for this instance.
+     * @return The underlying {@link SzDiagnosticBlockingStub} for this
+     *         instance.
      */
     protected SzDiagnosticBlockingStub getBlockingStub()
     {
@@ -65,12 +61,12 @@ public class SzGrpcDiagnostic implements SzDiagnostic
 
             GetRepositoryInfoRequest request
                 = GetRepositoryInfoRequest.newBuilder().build();
-            
+
             GetRepositoryInfoResponse response
                 = this.getBlockingStub().getRepositoryInfo(request);
 
             return response.getResult();
-        });      
+        });
     }
 
     /**
@@ -87,13 +83,14 @@ public class SzGrpcDiagnostic implements SzDiagnostic
 
             CheckRepositoryPerformanceRequest request
                 = CheckRepositoryPerformanceRequest.newBuilder()
-                    .setSecondsToRun(secondsToRun).build();
-            
+                    .setSecondsToRun(secondsToRun)
+                    .build();
+
             CheckRepositoryPerformanceResponse response
                 = this.getBlockingStub().checkRepositoryPerformance(request);
 
             return response.getResult();
-        });      
+        });
     }
 
     /**
@@ -111,11 +108,11 @@ public class SzGrpcDiagnostic implements SzDiagnostic
 
             PurgeRepositoryRequest request
                 = PurgeRepositoryRequest.newBuilder().build();
-            
+
             this.getBlockingStub().purgeRepository(request);
 
             return null;
-        });      
+        });
     }
 
     /**
@@ -132,13 +129,13 @@ public class SzGrpcDiagnostic implements SzDiagnostic
 
             GetFeatureRequest request
                 = GetFeatureRequest.newBuilder()
-                    .setFeatureId(featureId).build();
-            
+                                   .setFeatureId(featureId)
+                                   .build();
+
             GetFeatureResponse response
                 = this.getBlockingStub().getFeature(request);
 
             return response.getResult();
-        });      
+        });
     }
-    
 }

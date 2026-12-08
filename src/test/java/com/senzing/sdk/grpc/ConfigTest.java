@@ -5,50 +5,48 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-
 import com.senzing.sdk.SzConfigManager;
 import com.senzing.sdk.SzEnvironment;
 import com.senzing.sdk.SzException;
 import com.senzing.sdk.test.StandardTestConfigurator;
 import com.senzing.sdk.test.SzConfigTest;
-
 import io.grpc.ManagedChannel;
-
 import com.senzing.sdk.core.SzCoreEnvironment;
 import com.senzing.sdk.grpc.server.SzGrpcServer;
-
 import static org.junit.jupiter.api.TestInstance.Lifecycle;
 
 @TestInstance(Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
-public class ConfigTest
-    extends AbstractGrpcTest 
-    implements SzConfigTest
+public class ConfigTest extends AbstractGrpcTest implements SzConfigTest
 {
     private SzGrpcEnvironment env = null;
 
     private SzGrpcServer server = null;
-    
+
     private ManagedChannel channel = null;
 
     private TestData testData = new TestData();
 
     @Override
-    public SzConfigManager getConfigManager() throws SzException {
+    public SzConfigManager getConfigManager()
+        throws SzException
+    {
         return this.env.getConfigManager();
     }
 
-    @Override 
-    public TestData getTestData() {
+    @Override
+    public TestData getTestData()
+    {
         return this.testData;
     }
 
     @BeforeAll
-    public void initializeEnvironment() {
+    public void initializeEnvironment()
+    {
         this.beginTests();
         this.initializeTestEnvironment();
         String settings = this.getRepoSettings();
-        
+
         String instanceName = this.getClass().getSimpleName();
 
         SzEnvironment env = SzCoreEnvironment.newBuilder()
@@ -62,22 +60,20 @@ public class ConfigTest
                 = new StandardTestConfigurator(env);
 
             this.testData.setup(configurator);
-            
         } finally {
             env.destroy();
         }
 
         this.server = this.createServer();
-        
+
         this.channel = this.createChannel(this.server.getActivePort());
 
-        this.env = SzGrpcEnvironment.newBuilder()
-                                    .channel(this.channel)
-                                    .build();
+        this.env = SzGrpcEnvironment.newBuilder().channel(this.channel).build();
     }
 
     @AfterAll
-    public void teardownEnvironment() {
+    public void teardownEnvironment()
+    {
         try {
             if (this.env != null) {
                 this.env.destroy();
@@ -94,6 +90,6 @@ public class ConfigTest
             this.teardownTestEnvironment();
         } finally {
             this.endTests();
-        } 
+        }
     }
 }

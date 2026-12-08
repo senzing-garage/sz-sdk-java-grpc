@@ -6,15 +6,12 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-
 import com.senzing.sdk.SzEngine;
 import com.senzing.sdk.SzException;
 import com.senzing.sdk.core.SzCoreEnvironment;
 import com.senzing.sdk.grpc.server.SzGrpcServer;
 import com.senzing.sdk.test.SzEngineBasicsTest;
-
 import io.grpc.ManagedChannel;
-
 import static org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import static org.junit.jupiter.api.TestInstance.Lifecycle;
 
@@ -24,30 +21,29 @@ import static org.junit.jupiter.api.TestInstance.Lifecycle;
 @TestInstance(Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
 @TestMethodOrder(OrderAnnotation.class)
-public class EngineBasicsTest 
-    extends AbstractGrpcTest 
-    implements SzEngineBasicsTest
+public class EngineBasicsTest
+    extends AbstractGrpcTest implements SzEngineBasicsTest
 {
     private SzGrpcEnvironment env = null;
     private SzGrpcServer server = null;
     private ManagedChannel channel = null;
 
     @BeforeAll
-    public void initializeEnvironment() {
+    public void initializeEnvironment()
+    {
         this.beginTests();
         this.initializeTestEnvironment();
 
         this.server = this.createServer();
-        
+
         this.channel = this.createChannel(this.server.getActivePort());
 
-        this.env = SzGrpcEnvironment.newBuilder()
-                                    .channel(this.channel)
-                                    .build();
+        this.env = SzGrpcEnvironment.newBuilder().channel(this.channel).build();
     }
-    
+
     @AfterAll
-    public void teardownEnvironment() {
+    public void teardownEnvironment()
+    {
         try {
             if (this.env != null) {
                 this.env.destroy();
@@ -70,10 +66,12 @@ public class EngineBasicsTest
     /**
      * Gets the {@link SzEngine} from the {@link SzCoreEnvironment}.
      * {@inheritDoc}
-     * 
+     *
      * @return The {@link SzEngine} to use for this test.
      */
-    public SzEngine getEngine() throws SzException {
+    public SzEngine getEngine()
+        throws SzException
+    {
         return this.env.getEngine();
     }
 }

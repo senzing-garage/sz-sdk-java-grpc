@@ -10,7 +10,6 @@ import com.senzing.sdk.grpc.proto.SzConfigProto.RegisterDataSourceRequest;
 import com.senzing.sdk.grpc.proto.SzConfigProto.RegisterDataSourceResponse;
 import com.senzing.sdk.grpc.proto.SzConfigProto.UnregisterDataSourceRequest;
 import com.senzing.sdk.grpc.proto.SzConfigProto.UnregisterDataSourceResponse;
-
 import java.util.Objects;
 
 /**
@@ -25,7 +24,7 @@ public class SzGrpcConfig implements SzConfig
     static final String DESTROYED_MESSAGE = "*** DESTROYED ***";
 
     /**
-     * The prefix to use if an {@link SzException} is thrown from 
+     * The prefix to use if an {@link SzException} is thrown from
      * {@link #export()} and {@link #toString()} was called.
      */
     static final String FAILURE_PREFIX = "*** FAILURE: ";
@@ -47,15 +46,15 @@ public class SzGrpcConfig implements SzConfig
 
     /**
      * Package-access constructor.
-     * 
+     *
      * @param environment the {@link SzGrpcEnvironment} with which to construct.
-     * 
+     *
      * @param configDefinition The {@link String} config definition describing
      *                         the configuration represented by this instance.
      *
      * @throws IllegalStateException If the specified {@link SzGrpcEnvironment}
      *                               instance has already been destroyed.
-     * 
+     *
      * @throws SzException If a Senzing failure occurs during initialization.
      */
     protected SzGrpcConfig(SzGrpcEnvironment  environment,
@@ -63,13 +62,12 @@ public class SzGrpcConfig implements SzConfig
         throws IllegalStateException, SzException
     {
         Objects.requireNonNull(
-            configDefinition,
-            "The specified config definition cannot be null");
+            configDefinition, "The specified config definition cannot be null");
 
         this.env = environment;
         this.configDefinition = configDefinition;
-        
-        SzGrpcConfigManager configMgr 
+
+        SzGrpcConfigManager configMgr
             = (SzGrpcConfigManager) this.env.getConfigManager();
 
         this.blockingStub = configMgr.getConfigBlockingStub();
@@ -77,7 +75,7 @@ public class SzGrpcConfig implements SzConfig
 
     /**
      * Gets the underlying {@link SzConfigBlockingStub} for this instance.
-     * 
+     *
      * @return The {@link SzConfigBlockingStub} for this instance.
      */
     protected SzConfigBlockingStub getBlockingStub()
@@ -109,15 +107,16 @@ public class SzGrpcConfig implements SzConfig
         throws SzException
     {
         return this.env.execute(() -> {
-            GetDataSourceRegistryRequest request
-                = GetDataSourceRegistryRequest.newBuilder()
-                    .setConfigDefinition(this.configDefinition).build();
-            
+            GetDataSourceRegistryRequest request = GetDataSourceRegistryRequest
+                .newBuilder()
+                .setConfigDefinition(this.configDefinition)
+                .build();
+
             GetDataSourceRegistryResponse response
                 = this.getBlockingStub().getDataSourceRegistry(request);
 
             return response.getResult();
-        });      
+        });
     }
 
     /**
@@ -127,14 +126,16 @@ public class SzGrpcConfig implements SzConfig
      * {@inheritDoc}
      */
     @Override
-    public String registerDataSource(String dataSourceCode) throws SzException 
+    public String registerDataSource(String dataSourceCode)
+        throws SzException
     {
         return this.env.execute(() -> {
-            RegisterDataSourceRequest request
-                = RegisterDataSourceRequest.newBuilder()
-                    .setDataSourceCode(dataSourceCode)
-                    .setConfigDefinition(this.configDefinition).build();
-            
+            RegisterDataSourceRequest request = RegisterDataSourceRequest
+                .newBuilder()
+                .setDataSourceCode(dataSourceCode)
+                .setConfigDefinition(this.configDefinition)
+                .build();
+
             RegisterDataSourceResponse response
                 = this.getBlockingStub().registerDataSource(request);
 
@@ -143,7 +144,7 @@ public class SzGrpcConfig implements SzConfig
 
             // return the result
             return response.getResult();
-        });      
+        });
     }
 
     /**
@@ -157,11 +158,12 @@ public class SzGrpcConfig implements SzConfig
         throws SzException
     {
         this.env.execute(() -> {
-            UnregisterDataSourceRequest request
-                = UnregisterDataSourceRequest.newBuilder()
-                    .setDataSourceCode(dataSourceCode)
-                    .setConfigDefinition(this.configDefinition).build();
-            
+            UnregisterDataSourceRequest request = UnregisterDataSourceRequest
+                .newBuilder()
+                .setDataSourceCode(dataSourceCode)
+                .setConfigDefinition(this.configDefinition)
+                .build();
+
             UnregisterDataSourceResponse response
                 = this.getBlockingStub().unregisterDataSource(request);
 
@@ -170,11 +172,11 @@ public class SzGrpcConfig implements SzConfig
 
             // return the result
             return response.getResult();
-        });      
+        });
     }
-    
+
     /**
-     * Implemented to execute to attempt to the operation via 
+     * Implemented to execute to attempt to the operation via
      * {@link #export()} and if that fails to return a default message
      * describing the failure instead of the config definition.
      * <p>

@@ -9,11 +9,8 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Set;
-
 import javax.json.JsonObjectBuilder;
-
 import java.util.List;
-
 import com.senzing.cmdline.CommandLineException;
 import com.senzing.cmdline.CommandLineOption;
 import com.senzing.cmdline.CommandLineUtilities;
@@ -23,7 +20,6 @@ import com.senzing.cmdline.ParameterProcessor;
 import com.senzing.datamart.ProcessingRate;
 import com.senzing.datamart.SzReplicatorOption;
 import com.senzing.util.JsonUtilities;
-
 import static com.senzing.sdk.grpc.server.SzGrpcServerConstants.*;
 import static com.senzing.util.CollectionUtilities.*;
 import static com.senzing.util.LoggingUtilities.*;
@@ -35,7 +31,8 @@ import static com.senzing.util.SzUtilities.*;
  */
 @SuppressWarnings("rawtypes")
 public enum SzGrpcServerOption
-        implements CommandLineOption<SzGrpcServerOption, SzGrpcServerOption> {
+    implements CommandLineOption<SzGrpcServerOption, SzGrpcServerOption>
+{
     /**
      * <p>
      * Option for displaying help/usage for the gRPC Server. This option can
@@ -74,9 +71,7 @@ public enum SzGrpcServerOption
      * <li>Command Line: <code>--ignore-environment [true|false]</code></li>
      * </ul>
      */
-    IGNORE_ENVIRONMENT("--ignore-environment",
-            null, 0,
-            "false"),
+    IGNORE_ENVIRONMENT("--ignore-environment", null, 0, "false"),
 
     /**
      * <p>
@@ -93,8 +88,7 @@ public enum SzGrpcServerOption
      * <code>SENZING_TOOLS_GRPC_PORT="{positive-port-number|0}"</code></li>
      * </ul>
      */
-    GRPC_PORT("--grpc-port", ENV_PREFIX + "GRPC_PORT",
-            1, DEFAULT_PORT_PARAM),
+    GRPC_PORT("--grpc-port", ENV_PREFIX + "GRPC_PORT", 1, DEFAULT_PORT_PARAM),
 
     /**
      * <p>
@@ -115,7 +109,7 @@ public enum SzGrpcServerOption
      * </ul>
      */
     BIND_ADDRESS("--bind-address", ENV_PREFIX + "BIND_ADDRESS",
-            1, DEFAULT_BIND_ADDRESS_PARAM),
+                 1, DEFAULT_BIND_ADDRESS_PARAM),
 
     /**
      * <p>
@@ -131,8 +125,7 @@ public enum SzGrpcServerOption
      * <code>SENZING_TOOLS_ALLOWED_ORIGINS="{url-domain}"</code></li>
      * </ul>
      */
-    ALLOWED_ORIGINS("--allowed-origins",
-            ENV_PREFIX + "ALLOWED_ORIGINS", 1, -1),
+    ALLOWED_ORIGINS("--allowed-origins", ENV_PREFIX + "ALLOWED_ORIGINS", 1, -1),
 
     /**
      * <p>
@@ -149,15 +142,15 @@ public enum SzGrpcServerOption
      * </ul>
      */
     CORE_INSTANCE_NAME("--core-instance-name",
-            ENV_PREFIX + "CORE_INSTANCE_NAME",
-            1, DEFAULT_INSTANCE_NAME),
+                       ENV_PREFIX + "CORE_INSTANCE_NAME",
+                       1,
+                       DEFAULT_INSTANCE_NAME),
 
     /**
      * <p>
-     * Option for specifying the core settings JSON with which
-     * to initialize the Core Senzing SDK. The parameter to this
-     * option should be the settings as a JSON object <b>or</b>
-     * the path to a file containing the settings JSON.
+     * Option for specifying the core settings JSON with which to initialize the
+     * Core Senzing SDK. The parameter to this option should be the settings as
+     * a JSON object <b>or</b> the path to a file containing the settings JSON.
      * <p>
      * This option can be specified in the following ways:
      * <ul>
@@ -168,10 +161,8 @@ public enum SzGrpcServerOption
      * <code>SENZING_TOOLS_CORE_SETTINGS="[{file-path}|{json-text}]"</code></li>
      * </ul>
      */
-    CORE_SETTINGS("--core-settings",
-            ENV_PREFIX + "CORE_SETTINGS",
-            List.of("SENZING_ENGINE_CONFIGURATION_JSON"),
-            true, 1),
+    CORE_SETTINGS("--core-settings", ENV_PREFIX + "CORE_SETTINGS",
+                  List.of("SENZING_ENGINE_CONFIGURATION_JSON"), true, 1),
 
     /**
      * <p>
@@ -187,15 +178,13 @@ public enum SzGrpcServerOption
      * </ul>
      */
     CORE_DATABASE_URI("--core-database-uri",
-            ENV_PREFIX + "CORE_DATABASE_URI",
-            null, true, 1),
+                      ENV_PREFIX + "CORE_DATABASE_URI", null, true, 1),
 
     /**
      * <p>
-     * This option is used along with {@link #CORE_DATABASE_URI}
-     * to add a license to the basic settings. The parameter to
-     * this option should be a base-64
-     * encoded Senzing license string.
+     * This option is used along with {@link #CORE_DATABASE_URI} to add a
+     * license to the basic settings. The parameter to this option should be a
+     * base-64 encoded Senzing license string.
      * <p>
      * This option can be specified in the following ways:
      * <ul>
@@ -207,8 +196,7 @@ public enum SzGrpcServerOption
      * </ul>
      */
     LICENSE_STRING_BASE64("--license-string-base64",
-            ENV_PREFIX + "LICENSE_STRING_BASE64",
-            null, 1),
+                          ENV_PREFIX + "LICENSE_STRING_BASE64", null, 1),
 
     /**
      * <p>
@@ -249,8 +237,7 @@ public enum SzGrpcServerOption
      * </ul>
      */
     CORE_LOG_LEVEL("--core-log-level",
-            ENV_PREFIX + "CORE_LOG_LEVEL",
-            0, "muted"),
+                   ENV_PREFIX + "CORE_LOG_LEVEL", 0, "muted"),
 
     /**
      * <p>
@@ -266,16 +253,14 @@ public enum SzGrpcServerOption
      * <code>SENZING_TOOLS_CORE_CONCURRENCY="{thread-count}"</code></li>
      * </ul>
      */
-    CORE_CONCURRENCY("--core-concurrency",
-            ENV_PREFIX + "CORE_CONCURRENCY",
-            1, DEFAULT_CORE_CONCURRENCY_PARAM),
+    CORE_CONCURRENCY("--core-concurrency", ENV_PREFIX + "CORE_CONCURRENCY",
+                     1, DEFAULT_CORE_CONCURRENCY_PARAM),
 
     /**
      * <p>
-     * This option sets the number of threads available for
-     * executing Senzing API functions (i.e.: the number of engine
-     * threads). The single parameter to
-     * this option should be a positive integer. If not specified, then this
+     * This option sets the number of threads available for executing Senzing
+     * API functions (i.e.: the number of engine threads). The single parameter
+     * to this option should be a positive integer. If not specified, then this
      * defaults to {@link SzGrpcServerConstants#DEFAULT_GRPC_CONCURRENCY},
      * <p>
      * This option can be specified in the following ways:
@@ -285,18 +270,16 @@ public enum SzGrpcServerOption
      * <code>SENZING_TOOLS_CORE_CONCURRENCY="{thread-count}"</code></li>
      * </ul>
      */
-    GRPC_CONCURRENCY("--grpc-concurrency",
-            ENV_PREFIX + "GRPC_CONCURRENCY",
-            1, DEFAULT_GRPC_CONCURRENCY_PARAM),
+    GRPC_CONCURRENCY("--grpc-concurrency", ENV_PREFIX + "GRPC_CONCURRENCY",
+                     1, DEFAULT_GRPC_CONCURRENCY_PARAM),
 
     /**
      * <p>
-     * If leveraging the default configuration stored in the
-     * database, this option is used to specify how often the gRPC
-     * server should background check that the current active
-     * config is the same as the current default config and update
-     * the active config if not. The parameter to this option is
-     * specified as an integer:
+     * If leveraging the default configuration stored in the database, this
+     * option is used to specify how often the gRPC server should background
+     * check that the current active config is the same as the current default
+     * config and update the active config if not. The parameter to this option
+     * is specified as an integer:
      * <ul>
      * <li>A positive integer is interpreted as a number of seconds.</li>
      * <li>If zero is specified, the auto-refresh is disabled and it will
@@ -309,8 +292,8 @@ public enum SzGrpcServerOption
      * <b>NOTE:</b> This is option ignored if auto-refresh is
      * disabled because the config was specified via the
      * <code>G2CONFIGFILE</code> in the {@link #CORE_SETTINGS}
-     * or if {@link #CORE_CONFIG_ID} has been specified
-     * to lock in a specific configuration.
+     * or if {@link #CORE_CONFIG_ID} has been
+     * specified to lock in a specific configuration.
      * <p>
      * This option can be specified in the following ways:
      * <ul>
@@ -322,8 +305,9 @@ public enum SzGrpcServerOption
      * </ul>
      */
     REFRESH_CONFIG_SECONDS("--refresh-config-seconds",
-            ENV_PREFIX + "REFRESH_CONFIG_SECONDS",
-            1, DEFAULT_REFRESH_CONFIG_SECONDS_PARAM),
+                           ENV_PREFIX + "REFRESH_CONFIG_SECONDS",
+                           1,
+                           DEFAULT_REFRESH_CONFIG_SECONDS_PARAM),
 
     /**
      * <p>
@@ -343,16 +327,14 @@ public enum SzGrpcServerOption
      * <code>SENZING_TOOLS_LOG_STATS_SECONDS="{seconds}"</code></li>
      * </ul>
      */
-    LOG_STATS_SECONDS("--log-stats-seconds",
-            ENV_PREFIX + "LOG_STATS_SECONDS",
-            1, DEFAULT_LOG_STATS_SECONDS_PARAM),
+    LOG_STATS_SECONDS("--log-stats-seconds", ENV_PREFIX + "LOG_STATS_SECONDS",
+                      1, DEFAULT_LOG_STATS_SECONDS_PARAM),
 
     /**
      * <p>
-     * The presence of this option causes the gRPC Server to
-     * skip a performance check on startup, and its absence
-     * allows the performance check to be performed as normal.
-     * A single parameter may optionally be specified as
+     * The presence of this option causes the gRPC Server to skip a performance
+     * check on startup, and its absence allows the performance check to be
+     * performed as normal. A single parameter may optionally be specified as
      * <code>true</code> or <code>false</code> with
      * <code>false</code> simulating the absence of the option.
      * <p>
@@ -366,14 +348,13 @@ public enum SzGrpcServerOption
      * </ul>
      */
     SKIP_STARTUP_PERF("--skip-startup-perf",
-            ENV_PREFIX + "SKIP_STARTUP_PERF",
-            0, "false"),
+                      ENV_PREFIX + "SKIP_STARTUP_PERF", 0, "false"),
 
     /**
      * The presence of this option causes the API Server to skip
-     * priming the engine on startup, and its absence allows the
-     * engine priming to occur as is the default behavior. A
-     * single parameter may optionally be specified as
+     * priming the engine on startup, and its absence allows
+     * the engine priming to occur as is the default behavior.
+     * A single parameter may optionally be specified as
      * <code>true</code> or <code>false</code> with
      * <code>false</code> simulating the absence of the option.
      * <ul>
@@ -385,50 +366,39 @@ public enum SzGrpcServerOption
      * </ul>
      */
     SKIP_ENGINE_PRIMING("--skip-engine-priming",
-            ENV_PREFIX + "SKIP_ENGINE_PRIMING",
-            0, "false"),
+                        ENV_PREFIX + "SKIP_ENGINE_PRIMING", 0, "false"),
 
     /**
-     * This option is used to specify the database connection
-     * for the data mart, if omitted then the data mart will
+     * This option is used to specify the database connection for the data mart,
+     * if omitted then the data mart will
      * <b>NOT</b> enabled. If provided, then the single parameter
-     * to this option is the SQLite or PostgreSQL database URI
-     * specifying the database connection. Possible database URI
-     * formats are:
+     * to this option is the SQLite or PostgreSQL database URI specifying the
+     * database connection. Possible database URI formats are:
      * <ul>
      * <li><code>{@value
-     * com.senzing.datamart.PostgreSqlUri#SUPPORTED_FORMAT_1
-     * }</code></li>
+     * com.senzing.datamart.PostgreSqlUri#SUPPORTED_FORMAT_1 }</code></li>
      * <li><code>{@value
-     * com.senzing.datamart.PostgreSqlUri#SUPPORTED_FORMAT_2
-     * }</code></li>
+     * com.senzing.datamart.PostgreSqlUri#SUPPORTED_FORMAT_2 }</code></li>
      * <li><code>{@value
-     * com.senzing.datamart.SQLiteUri#SUPPORTED_FORMAT_1
-     * }</code></li>
+     * com.senzing.datamart.SQLiteUri#SUPPORTED_FORMAT_1 }</code></li>
      * <li><code>{@value
-     * com.senzing.datamart.SQLiteUri#SUPPORTED_FORMAT_2
-     * }</code></li>
+     * com.senzing.datamart.SQLiteUri#SUPPORTED_FORMAT_2 }</code></li>
      * <li><code>{@value
-     * com.senzing.datamart.SQLiteUri#SUPPORTED_FORMAT_3
-     * }</code></li>
+     * com.senzing.datamart.SQLiteUri#SUPPORTED_FORMAT_3 }</code></li>
      * </ul>
      * <b>NOTE:</b> The PostgreSQL or SQLite URI can also be
-     * obtained from the {@link #CORE_SETTINGS} by using a
-     * special URI in the following format:
+     * obtained from the {@link #CORE_SETTINGS} by
+     * using a special URI in the following format:
      * <ul>
      * <li><code>{@value
-     * com.senzing.datamart.SzCoreSettingsUri#SUPPORTED_FORMAT
-     * }</code></li>
+     * com.senzing.datamart.SzCoreSettingsUri#SUPPORTED_FORMAT }</code></li>
      * </ul>
-     * For example,
-     * <!-- CSOFF -->
-     * <code>{@value com.senzing.datamart.SzReplicatorConstants#DEFAULT_CORE_SETTINGS_DATABASE_URI}</code>
-     * <!-- CSON -->
-     * will obtain the primary SQL connection from the
-     * {@linkplain #CORE_SETTINGS Senzing Core SDK settings}.
-     * <b>NOTE:</b> The PostgreSQL or SQLite URI can also be
-     * obtained from the {@link #CORE_SETTINGS} by using a
-     * special URI in the following format:
+     * For example, <!-- CSOFF --> <code>{@value
+     * com.senzing.datamart.SzReplicatorConstants#DEFAULT_CORE_SETTINGS_DATABASE_URI}</code>
+     * <!-- CSON --> will obtain the primary SQL connection from the {@linkplain
+     * #CORE_SETTINGS Senzing Core SDK settings}. <b>NOTE:</b> The PostgreSQL or
+     * SQLite URI can also be obtained from the {@link #CORE_SETTINGS} by using
+     * a special URI in the following format:
      * <p>
      * This option can be specified in the following ways:
      * <ul>
@@ -439,32 +409,27 @@ public enum SzGrpcServerOption
      * </ul>
      */
     DATA_MART_DATABASE_URI("--data-mart-database-uri",
-            ENV_PREFIX + "DATA_MART_DATABASE_URI",
-            null, 1),
+                           ENV_PREFIX + "DATA_MART_DATABASE_URI", null, 1),
 
     /**
      * <p>
-     * Use this option to balance the data mart message
-     * consumption and processing between aggressively keeping
-     * the data mart closely in sync with the entity repository
-     * and less frequent batch processing to conserve system
-     * resources.
-     * The value to this option is one of the following:
+     * Use this option to balance the data mart message consumption and
+     * processing between aggressively keeping the data mart closely in sync
+     * with the entity repository and less frequent batch processing to conserve
+     * system resources. The value to this option is one of the following:
      * <ul>
      * <li><code>leisurely</code> -- This setting allows for
-     * longer gaps between updating the data mart, favoring less
-     * frequent batch processing in order to conserve system
-     * resources.</li>
-     * 
+     * longer gaps between updating the data mart, favoring less frequent batch
+     * processing in order to conserve system resources.</li>
+     *
      * <li><code>standard</code> -- This is the default and is
-     * balance between conserving system resources and keeping
-     * the data mart updated in a reasonably timely manner.</li>
-     * 
+     * balance between conserving system resources and keeping the data mart
+     * updated in a reasonably timely manner.</li>
+     *
      * <li><code>aggressive</code> -- This setting uses more
-     * system resources to aggressively consume and process
-     * incoming messages to keep the data mart closely in sync
-     * with the least time delay.</li>
-     * 
+     * system resources to aggressively consume and process incoming messages to
+     * keep the data mart closely in sync with the least time delay.</li>
+     *
      * </ul>
      * <p>
      * This option can be specified in the following ways:
@@ -475,8 +440,8 @@ public enum SzGrpcServerOption
      * <code>SENZING_TOOLS_REFRESH_CONFIG_SECONDS="{integer}"</code></li>
      * </ul>
      */
-    DATA_MART_RATE("--data-mart-rate", ENV_PREFIX + "PROCESSING_RATE", null, 1,
-            ProcessingRate.STANDARD.toString().toLowerCase());
+    DATA_MART_RATE("--data-mart-rate", ENV_PREFIX + "PROCESSING_RATE", null,
+                   1, ProcessingRate.STANDARD.toString().toLowerCase());
 
     /**
      * The {@link Map} of {@link SzGrpcServerOption} keys to unmodifiable
@@ -546,10 +511,9 @@ public enum SzGrpcServerOption
     private int maxParamCount;
 
     /**
-     * The {@link List} o {@link String} default parameters for
-     * this option. This is <code>null</code> if no default and
-     * an empty {@link List} if the option is specified by
-     * default with no parameters.
+     * The {@link List} o {@link String} default parameters for this option.
+     * This is <code>null</code> if no default and an empty {@link List} if the
+     * option is specified by default with no parameters.
      */
     private List<String> defaultParameters;
 
@@ -559,14 +523,8 @@ public enum SzGrpcServerOption
             boolean primary,
             int parameterCount)
     {
-        this(cmdLineFlag,
-                synonymFlags,
-                null,
-                null,
-                primary,
-                parameterCount,
-                Collections.emptyList(),
-                false);
+        this(cmdLineFlag, synonymFlags, null, null, primary,
+             parameterCount, Collections.emptyList(), false);
     }
 
     SzGrpcServerOption(
@@ -575,14 +533,8 @@ public enum SzGrpcServerOption
             int parameterCount,
             String... defaultParams)
     {
-        this(cmdLineFlag,
-                Collections.emptySet(),
-                envVariable,
-                null,
-                false,
-                parameterCount,
-                List.of(defaultParams),
-                false);
+        this(cmdLineFlag, Collections.emptySet(), envVariable, null,
+             false, parameterCount, List.of(defaultParams), false);
     }
 
     SzGrpcServerOption(
@@ -592,15 +544,8 @@ public enum SzGrpcServerOption
             int maxParamCount,
             String... defaultParams)
     {
-        this(cmdLineFlag,
-                Collections.emptySet(),
-                envVariable,
-                null,
-                false,
-                minParamCount,
-                maxParamCount,
-                List.of(defaultParams),
-                false);
+        this(cmdLineFlag, Collections.emptySet(), envVariable, null, false,
+             minParamCount, maxParamCount, List.of(defaultParams), false);
     }
 
     SzGrpcServerOption(
@@ -610,14 +555,8 @@ public enum SzGrpcServerOption
             int parameterCount,
             String... defaultParams)
     {
-        this(cmdLineFlag,
-                Collections.emptySet(),
-                envVariable,
-                envFallbacks,
-                false,
-                parameterCount,
-                List.of(defaultParams),
-                false);
+        this(cmdLineFlag, Collections.emptySet(), envVariable, envFallbacks,
+             false, parameterCount, List.of(defaultParams), false);
     }
 
     SzGrpcServerOption(String cmdLineFlag,
@@ -627,14 +566,14 @@ public enum SzGrpcServerOption
             int parameterCount)
     {
         this(cmdLineFlag,
-                Collections.emptySet(),
-                envVariable,
-                envFallbacks,
-                primary,
-                parameterCount < 0 ? 0 : parameterCount,
-                parameterCount,
-                Collections.emptyList(),
-                false);
+             Collections.emptySet(),
+             envVariable,
+             envFallbacks,
+             primary,
+             parameterCount < 0 ? 0 : parameterCount,
+             parameterCount,
+             Collections.emptyList(),
+             false);
     }
 
     SzGrpcServerOption(
@@ -647,15 +586,8 @@ public enum SzGrpcServerOption
             List<String> defaultParameters,
             boolean deprecated)
     {
-        this(cmdLineFlag,
-                synonymFlags,
-                envVariable,
-                envFallbacks,
-                primary,
-                parameterCount,
-                parameterCount,
-                defaultParameters,
-                deprecated);
+        this(cmdLineFlag, synonymFlags, envVariable, envFallbacks, primary,
+             parameterCount, parameterCount, defaultParameters, deprecated);
     }
 
     SzGrpcServerOption(
@@ -677,11 +609,9 @@ public enum SzGrpcServerOption
         this.maxParamCount = maxParameterCount;
         this.deprecated = deprecated;
         this.envFallbacks = (envFallbacks == null)
-                ? Collections.emptyList()
-                : List.copyOf(envFallbacks);
+            ? Collections.emptyList() : List.copyOf(envFallbacks);
         this.defaultParameters = (defaultParameters == null)
-                ? Collections.emptyList()
-                : List.copyOf(defaultParameters);
+            ? Collections.emptyList() : List.copyOf(defaultParameters);
     }
 
     /**
@@ -713,9 +643,9 @@ public enum SzGrpcServerOption
 
     /**
      * Checks if this is a primary option.
-     * 
+     *
      * @return <code>true</code> if this is a primary option, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     public boolean isPrimary()
     {
@@ -780,9 +710,9 @@ public enum SzGrpcServerOption
      * Gets the alternative options for this option when there are several
      * options that allow different ways to specify a similar thing and only one
      * can be specified.
-     * 
+     *
      * @return The <b>unmodifiable</b> {@link Set} of alternative options for
-     *             this option.
+     *         this option.
      */
     public Set<SzGrpcServerOption> getAlternatives()
     {
@@ -802,34 +732,33 @@ public enum SzGrpcServerOption
     /**
      * Finds the {@link SzGrpcServerOption} corresponding to the specified
      * command-line flag. This returns <code>null</code> if none is found.
-     * 
+     *
      * @param commandLineFlag The command-line flag for which the {@link
      *                        SzGrpcServerOption} is being requested.
-     * 
+     *
      * @return The corresponding {@link SzGrpcServerOption} or <code>null</code>
-     *             if none exists for the flag.
+     *         if none exists for the flag.
      */
     public static SzGrpcServerOption lookup(String commandLineFlag)
     {
         return OPTIONS_BY_FLAG.get(commandLineFlag.toLowerCase());
     }
 
-    static {
+    static
+    {
         try {
-            Map<SzGrpcServerOption, Set<CommandLineOption>>
-                    conflictMap = new LinkedHashMap<>();
-            Map<SzGrpcServerOption, Set<SzGrpcServerOption>>
-                    altMap = new LinkedHashMap<>();
-            Map<String, SzGrpcServerOption> lookupMap
-                    = new LinkedHashMap<>();
+            Map<SzGrpcServerOption, Set<CommandLineOption>> conflictMap
+                = new LinkedHashMap<>();
+            Map<SzGrpcServerOption, Set<SzGrpcServerOption>> altMap
+                = new LinkedHashMap<>();
+            Map<String, SzGrpcServerOption> lookupMap = new LinkedHashMap<>();
 
             List<SzGrpcServerOption> primaryOptions = new LinkedList<>();
             for (SzGrpcServerOption option : SzGrpcServerOption.values()) {
                 conflictMap.put(option, new LinkedHashSet<>());
                 altMap.put(option, new LinkedHashSet<>());
-                lookupMap.put(
-                        option.getCommandLineFlag().toLowerCase(),
-                        option);
+                lookupMap.put(option.getCommandLineFlag().toLowerCase(),
+                              option);
                 if (option.isPrimary()) {
                     primaryOptions.add(option);
                 }
@@ -837,9 +766,7 @@ public enum SzGrpcServerOption
 
             for (SzGrpcServerOption option : primaryOptions) {
                 for (SzGrpcServerOption exclOption : primaryOptions) {
-                    if (option == exclOption) {
-                        continue;
-                    }
+                    if (option == exclOption) continue;
                     Set<CommandLineOption> set = conflictMap.get(exclOption);
                     set.add(option);
                     set = conflictMap.get(option);
@@ -847,19 +774,18 @@ public enum SzGrpcServerOption
                 }
             }
 
-            Map<SzGrpcServerOption, Set<Set<CommandLineOption>>>
-                    dependencyMap = new LinkedHashMap<>();
+            Map<SzGrpcServerOption, Set<Set<CommandLineOption>>> dependencyMap
+                = new LinkedHashMap<>();
 
             dependencyMap.put(DATA_MART_RATE,
-                    Set.of(Set.of(DATA_MART_DATABASE_URI)));
+                              Set.of(Set.of(DATA_MART_DATABASE_URI)));
             dependencyMap.put(LICENSE_STRING_BASE64,
-                    Set.of(Set.of(CORE_DATABASE_URI)));
+                              Set.of(Set.of(CORE_DATABASE_URI)));
 
             CONFLICTING_OPTIONS = recursivelyUnmodifiableMap(conflictMap);
             ALTERNATIVE_OPTIONS = recursivelyUnmodifiableMap(altMap);
             OPTIONS_BY_FLAG = Collections.unmodifiableMap(lookupMap);
             DEPENDENCIES = Collections.unmodifiableMap(dependencyMap);
-
         } catch (Exception e) {
             throw new ExceptionInInitializerError(e);
         }
@@ -887,28 +813,27 @@ public enum SzGrpcServerOption
             // check if unhandled
             if (!(option instanceof SzGrpcServerOption)) {
                 throw new IllegalArgumentException(
-                        "Unhandled command line option: "
-                                + option.getCommandLineFlag()
-                                + " / " + option);
+                    "Unhandled command line option: "
+                    + option.getCommandLineFlag() + " / " + option);
             }
 
             // down-cast
-            SzGrpcServerOption serverOption
-                    = (SzGrpcServerOption) option;
+            SzGrpcServerOption serverOption = (SzGrpcServerOption) option;
             switch (serverOption) {
                 case HELP:
                 case VERSION:
                     return Boolean.TRUE;
 
-                case GRPC_PORT: {
-                    int port = Integer.parseInt(params.get(0));
-                    if (port < 0) {
-                        throw new IllegalArgumentException(
-                                "Negative port numbers are "
-                                        + "not allowed: " + port);
+                case GRPC_PORT:
+                    {
+                        int port = Integer.parseInt(params.get(0));
+                        if (port < 0) {
+                            throw new IllegalArgumentException(
+                                "Negative port numbers are " + "not allowed: "
+                                + port);
+                        }
+                        return port;
                     }
-                    return port;
-                }
 
                 case BIND_ADDRESS:
                     String addrArg = params.get(0);
@@ -939,63 +864,58 @@ public enum SzGrpcServerOption
                 case LICENSE_STRING_BASE64:
                     return params.get(0).trim();
 
-                case CORE_SETTINGS: {
-                    String paramVal = params.get(0).trim();
-                    if (paramVal.length() == 0) {
-                        throw new IllegalArgumentException(
+                case CORE_SETTINGS:
+                    {
+                        String paramVal = params.get(0).trim();
+                        if (paramVal.length() == 0) {
+                            throw new IllegalArgumentException(
                                 "Missing parameter for core settings.");
-                    }
-                    if (paramVal.startsWith("{")) {
-                        try {
-                            return JsonUtilities.parseJsonObject(paramVal);
-
-                        } catch (Exception e) {
-                            throw new IllegalArgumentException(
-                                    multilineFormat(
-                                            "Core settings is not valid JSON: ",
-                                            paramVal));
                         }
-                    } else {
-                        File initFile = new File(paramVal);
-                        if (!initFile.exists()) {
-                            throw new IllegalArgumentException(
+                        if (paramVal.startsWith("{")) {
+                            try {
+                                return JsonUtilities.parseJsonObject(paramVal);
+                            } catch (Exception e) {
+                                throw new IllegalArgumentException(
+                                    multilineFormat(
+                                        "Core settings is not valid JSON: ",
+                                        paramVal));
+                            }
+                        } else {
+                            File initFile = new File(paramVal);
+                            if (!initFile.exists()) {
+                                throw new IllegalArgumentException(
                                     "Specified JSON init file "
-                                            + "does not exist: "
-                                            + initFile);
-                        }
-                        String jsonText;
-                        try {
-                            jsonText = readTextFileAsString(initFile, "UTF-8");
-
-                        } catch (IOException e) {
-                            throw new RuntimeException(
+                                    + "does not exist: " + initFile);
+                            }
+                            String jsonText;
+                            try {
+                                jsonText
+                                    = readTextFileAsString(initFile, "UTF-8");
+                            } catch (IOException e) {
+                                throw new RuntimeException(
                                     multilineFormat(
-                                            "Failed to read JSON "
-                                                    + "initialization file: "
-                                                    + initFile,
-                                            "",
-                                            "Cause: " + e.getMessage()));
-                        }
-                        try {
-                            return JsonUtilities.parseJsonObject(jsonText);
-
-                        } catch (Exception e) {
-                            throw new IllegalArgumentException(
+                                        "Failed to read JSON "
+                                        + "initialization file: " + initFile,
+                                        "",
+                                        "Cause: " + e.getMessage()));
+                            }
+                            try {
+                                return JsonUtilities.parseJsonObject(jsonText);
+                            } catch (Exception e) {
+                                throw new IllegalArgumentException(
                                     "The initialization file does "
-                                            + "not contain valid JSON: "
-                                            + initFile);
+                                    + "not contain valid JSON: " + initFile);
+                            }
                         }
                     }
-                }
                 case CORE_DATABASE_URI:
                     String coreDatabaseUri = params.get(0);
                     if (!startsWithDatabaseUriPrefix(coreDatabaseUri)) {
                         throw new IllegalArgumentException(
-                                "The specified core database "
-                                        + "URI does not appear to "
-                                        + "be a supported core "
-                                        + "database URI: "
-                                        + coreDatabaseUri);
+                            "The specified core database "
+                            + "URI does not appear to "
+                            + "be a supported core " + "database URI: "
+                            + coreDatabaseUri);
                     }
                     return coreDatabaseUri;
 
@@ -1004,117 +924,107 @@ public enum SzGrpcServerOption
                         return Long.parseLong(params.get(0));
                     } catch (Exception e) {
                         throw new IllegalArgumentException(
-                                "The configuration ID for "
-                                        + option.getCommandLineFlag()
-                                        + " must be an integer: "
-                                        + params.get(0));
+                            "The configuration ID for "
+                            + option.getCommandLineFlag()
+                            + " must be an integer: " + params.get(0));
                     }
 
-                case CORE_LOG_LEVEL: {
-                    String paramVal = params.get(0).trim().toLowerCase();
+                case CORE_LOG_LEVEL:
+                    {
+                        String paramVal = params.get(0).trim().toLowerCase();
 
-                    switch (paramVal) {
-                        case "verbose":
-                        case "1":
-                            return 1;
-                        case "muted":
-                        case "0":
-                            return 0;
-                        default:
-                            throw new IllegalArgumentException(
+                        switch (paramVal) {
+                            case "verbose":
+                            case "1":
+                                return 1;
+                            case "muted":
+                            case "0":
+                                return 0;
+                            default:
+                                throw new IllegalArgumentException(
                                     "The specified core log level "
-                                            + "is not recognized; "
-                                            + paramVal);
+                                    + "is not recognized; " + paramVal);
+                        }
                     }
-                }
 
                 case CORE_CONCURRENCY:
-                case GRPC_CONCURRENCY: {
-                    int threadCount;
-                    try {
-                        threadCount = Integer.parseInt(params.get(0));
-                    } catch (IllegalArgumentException e) {
-                        throw new IllegalArgumentException(
-                                "Thread count must be an "
-                                        + "integer: "
-                                        + params.get(0));
-                    }
-                    if (threadCount <= 0) {
-                        throw new IllegalArgumentException(
+                case GRPC_CONCURRENCY:
+                    {
+                        int threadCount;
+                        try {
+                            threadCount = Integer.parseInt(params.get(0));
+                        } catch (IllegalArgumentException e) {
+                            throw new IllegalArgumentException(
+                                "Thread count must be an " + "integer: "
+                                + params.get(0));
+                        }
+                        if (threadCount <= 0) {
+                            throw new IllegalArgumentException(
                                 "Negative thread counts are "
-                                        + "not allowed: "
-                                        + threadCount);
+                                + "not allowed: " + threadCount);
+                        }
+                        return threadCount;
                     }
-                    return threadCount;
-                }
 
                 case REFRESH_CONFIG_SECONDS:
                     try {
                         return Long.parseLong(params.get(0));
                     } catch (Exception e) {
                         throw new IllegalArgumentException(
-                                "The specified refresh period "
-                                        + "for "
-                                        + option.getCommandLineFlag()
-                                        + " must be an integer: "
-                                        + params.get(0));
+                            "The specified refresh period " + "for "
+                            + option.getCommandLineFlag()
+                            + " must be an integer: " + params.get(0));
                     }
 
-                case LOG_STATS_SECONDS: {
-                    long statsInterval;
-                    try {
-                        statsInterval = Long.parseLong(params.get(0));
-                    } catch (IllegalArgumentException e) {
-                        throw new IllegalArgumentException(
-                                "Stats interval must be an "
-                                        + "integer: "
-                                        + params.get(0));
-                    }
-                    if (statsInterval < 0) {
-                        throw new IllegalArgumentException(
+                case LOG_STATS_SECONDS:
+                    {
+                        long statsInterval;
+                        try {
+                            statsInterval = Long.parseLong(params.get(0));
+                        } catch (IllegalArgumentException e) {
+                            throw new IllegalArgumentException(
+                                "Stats interval must be an " + "integer: "
+                                + params.get(0));
+                        }
+                        if (statsInterval < 0) {
+                            throw new IllegalArgumentException(
                                 "Negative stats intervals are not allowed: "
-                                        + statsInterval);
+                                + statsInterval);
+                        }
+                        return statsInterval;
                     }
-                    return statsInterval;
-                }
 
                 case DATA_MART_DATABASE_URI:
                     try {
-                        return SzReplicatorOption
-                                .parseDatabaseUri(params.get(0));
+                        return SzReplicatorOption.parseDatabaseUri(
+                            params.get(0));
                     } catch (RuntimeException e) {
                         e.printStackTrace();
                         throw e;
                     }
 
                 case DATA_MART_RATE:
-                    return SzReplicatorOption
-                            .parseProcessingRate(params.get(0));
+                    return SzReplicatorOption.parseProcessingRate(
+                        params.get(0));
 
                 case SKIP_STARTUP_PERF:
                 case SKIP_ENGINE_PRIMING:
                 case IGNORE_ENVIRONMENT:
-                    if (params.size() == 0) {
-                        return Boolean.TRUE;
-                    }
+                    if (params.size() == 0) return Boolean.TRUE;
                     String boolText = params.get(0);
                     if ("false".equalsIgnoreCase(boolText)) {
                         return Boolean.FALSE;
                     }
-                    if ("true".equalsIgnoreCase(boolText)) {
-                        return Boolean.TRUE;
-                    }
+                    if ("true".equalsIgnoreCase(boolText)) return Boolean.TRUE;
                     throw new IllegalArgumentException(
-                            "The specified parameter for "
-                                    + option.getCommandLineFlag()
-                                    + " must be true or false: "
-                                    + params.get(0));
+                        "The specified parameter for "
+                        + option.getCommandLineFlag()
+                        + " must be true or false: " + params.get(0));
 
                 default:
                     throw new IllegalArgumentException(
-                            "Unhandled command line option: "
-                                    + option.getCommandLineFlag()
-                                    + " / " + option);
+                        "Unhandled command line option: "
+                        + option.getCommandLineFlag() + " / " + option);
             }
         }
     }
@@ -1125,56 +1035,55 @@ public enum SzGrpcServerOption
      * instances of type {@link SzGrpcServerOption}.
      */
     public static final ParameterProcessor PARAMETER_PROCESSOR
-            = new ParamProcessor();
+        = new ParamProcessor();
 
     /**
      * Convenience method to parse the command line via {@link
      * CommandLineUtilities#parseCommandLine(Class, String[],
-     * ParameterProcessor, CommandLineOption, List)} and convert
-     * the result to a {@link Map} with keys typed on
+     * ParameterProcessor, CommandLineOption, List)} and convert the result to a
+     * {@link Map} with keys typed on
      * {@link SzGrpcServerOption}.
-     * 
-     * @param args                The arguments to parse.
+     *
+     * @param args The arguments to parse.
      * @param deprecationWarnings The {@link List} to be populated with any
      *                            {@link DeprecatedOptionWarning}
-     *                            instances that are generated,
-     *                            or <code>null</code> if the
-     *                            caller is not interested in
-     *                            deprecation warnings.
-     * @param jsonBuilder         If not <code>null</code> then this {@link
-     *                            JsonObjectBuilder} is populated with startup
-     *                            option information.
+     *                            instances that are generated, or
+     *                            <code>null</code> if the caller is not
+     *                            interested in deprecation warnings.
+     * @param jsonBuilder If not <code>null</code> then this {@link
+     *                    JsonObjectBuilder} is populated
+     *                    with startup option information.
      *
      * @return The {@link Map} of {@link SzGrpcServerOption} keys to {@link
-     *             Object} values representing the values for those options.
+     *         Object} values representing the values for those options.
      *
-     * @throws CommandLineException If a command-line option
-     *                              parsing error occurs.
-     * 
+     * @throws CommandLineException If a command-line option parsing error
+     *                              occurs.
+     *
      */
     public static Map<CommandLineOption, Object> parseCommandLine(
             String[] args,
             List<DeprecatedOptionWarning> deprecationWarnings,
             JsonObjectBuilder jsonBuilder)
-            throws CommandLineException
+        throws CommandLineException
     {
         Map<CommandLineOption, CommandLineValue> optionValues
-                = CommandLineUtilities.parseCommandLine(
-                        SzGrpcServerOption.class,
-                        args,
-                        SzGrpcServerOption.PARAMETER_PROCESSOR,
-                        IGNORE_ENVIRONMENT,
-                        deprecationWarnings);
+            = CommandLineUtilities.parseCommandLine(
+                SzGrpcServerOption.class,
+                args,
+                SzGrpcServerOption.PARAMETER_PROCESSOR,
+                IGNORE_ENVIRONMENT,
+                deprecationWarnings);
 
         Map<CommandLineOption, Object> processedValues
-                = CommandLineUtilities.processCommandLine(
-                        optionValues, null,
-                        jsonBuilder, null);
+            = CommandLineUtilities.processCommandLine(optionValues, null,
+                                                      jsonBuilder, null);
 
         return processedValues;
     }
 
-    static {
+    static
+    {
         // force load the SzReplicatorOption class to ensure
         // the supported derivations of ConnectionUri are registered
         try {

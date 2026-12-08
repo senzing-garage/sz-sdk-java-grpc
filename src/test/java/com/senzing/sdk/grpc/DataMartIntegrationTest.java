@@ -9,7 +9,6 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.linecorp.armeria.server.annotation.Order;
 import com.senzing.sdk.SzRecordKey;
@@ -27,9 +26,7 @@ import com.senzing.datamart.ProcessingRate;
 import com.senzing.datamart.SQLiteUri;
 import com.senzing.datamart.SzCoreSettingsUri;
 import com.senzing.datamart.reports.EntitySizeReports;
-
 import io.grpc.ManagedChannel;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,7 +37,6 @@ import java.sql.Connection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 import static com.senzing.util.Quantified.Statistic;
@@ -52,12 +48,13 @@ import static com.senzing.datamart.reports.EntitySizeReportsService.*;
 import static com.senzing.util.LoggingUtilities.*;
 
 /**
- * 
+ *
  */
- @TestInstance(Lifecycle.PER_CLASS)
- @Execution(ExecutionMode.SAME_THREAD)
- @TestMethodOrder(OrderAnnotation.class)
-public class DataMartIntegrationTest extends AbstractGrpcTest {
+@TestInstance(Lifecycle.PER_CLASS)
+@Execution(ExecutionMode.SAME_THREAD)
+@TestMethodOrder(OrderAnnotation.class)
+public class DataMartIntegrationTest extends AbstractGrpcTest
+{
     /**
      * The data source code for the passengers data source.
      */
@@ -78,20 +75,23 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
     private SzGrpcServer server = null;
 
     private ManagedChannel channel = null;
-    
+
     private long taskCount = 0;
 
     private long followUpCount = 0;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public SzEngine getEngine() throws SzException {
+    public SzEngine getEngine()
+        throws SzException
+    {
         return this.env.getEngine();
     }
 
     @Override
-    protected SzGrpcServerOptions getServerOptions() {
-        SzCoreSettingsUri coreSettingsUri 
+    protected SzGrpcServerOptions getServerOptions()
+    {
+        SzCoreSettingsUri coreSettingsUri
             = new SzCoreSettingsUri(DEFAULT_CORE_SETTINGS_DATABASE_PATH);
         SzGrpcServerOptions options = super.getServerOptions();
         String settings = this.getRepoSettings();
@@ -99,10 +99,11 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
         if (connUri instanceof SQLiteUri) {
             SQLiteUri sqliteUri = (SQLiteUri) connUri;
             if (sqliteUri.isMemory()) {
-                // create a new memory identifier based on the existing memory identifier
+                // create a new memory identifier
+                // based on the existing memory identifier
                 String identifier = sqliteUri.getInMemoryIdentifier();
-                String dataMartId = (identifier == null) ? "sz-data-mart" 
-                    : identifier + "-data-mart";
+                String dataMartId = (identifier == null)
+                    ? "sz-data-mart" : identifier + "-data-mart";
                 Map<String, String> connProps = sqliteUri.getQueryOptions();
                 if (identifier == null) {
                     // inherit the properties but ensure we add memory mode
@@ -111,7 +112,6 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
                     connProps.put("cache", "shared");
                 }
                 connUri = new SQLiteUri(new File(dataMartId), connProps);
-
             } else {
                 // create a new file name based on the existing file name for
                 // a new database file
@@ -121,7 +121,8 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
                 if (index >= 0) {
                     fileName = fileName.substring(0, index);
                 }
-                file = new File(file.getParentFile(), fileName + "-Data-Mart.db");
+                file = new File(file.getParentFile(),
+                                fileName + "-Data-Mart.db");
                 connUri = new SQLiteUri(file, sqliteUri.getQueryOptions());
             }
         }
@@ -131,33 +132,31 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
     }
 
     /**
-     * Waits until the replicator task count increases by the specified
-     * count.
-     * 
+     * Waits until the replicator task count increases by the specified count.
+     *
      * @param taskCountGoal The number of replicator tasks counts to wait for.
      */
-    public void awaitTaskCount(int taskCountGoal) {
+    public void awaitTaskCount(int taskCountGoal)
+    {
         long startFollowUpCount = this.followUpCount;
         long lastFollowUpCount = startFollowUpCount;
 
         long goal = this.taskCount = taskCountGoal;
-        while (this.taskCount < goal 
+        while (this.taskCount < goal
                 || this.followUpCount == startFollowUpCount
-                || lastFollowUpCount < this.followUpCount) 
+                || lastFollowUpCount < this.followUpCount)
         {
-            Map<Statistic, Number> stats 
+            Map<Statistic, Number> stats
                 = this.server.getReplicationProvider().getStatistics();
             Number count = stats.get(taskCompleteCount);
             Number followUp = stats.get(followUpCompleteCount);
-   
+
             // the count should not be null
-            if (count == null || followUp == null) {
-                return;
-            }
+            if (count == null || followUp == null) return;
 
             // set the counts
             this.taskCount = count.longValue();
-            
+
             // check if we need to wait
             if (this.taskCount < goal) {
                 try {
@@ -169,7 +168,7 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
             } else {
                 lastFollowUpCount = this.followUpCount;
                 this.followUpCount = followUp.longValue();
-                
+
                 try {
                     Thread.sleep(1000L);
                 } catch (InterruptedException e) {
@@ -179,27 +178,27 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
             }
         }
     }
-    
+
     @BeforeAll
-    public void initializeEnvironment() {
+    public void initializeEnvironment()
+    {
         this.beginTests();
         this.initializeTestEnvironment();
 
         this.server = this.createServer();
-        
+
         this.channel = this.createChannel(this.server.getActivePort());
 
-        this.env = SzGrpcEnvironment.newBuilder()
-                                    .channel(this.channel)
-                                    .build();
+        this.env = SzGrpcEnvironment.newBuilder().channel(this.channel).build();
     }
 
     /**
      * Overridden to configure some data sources.
      */
-    protected void prepareRepository() {
+    protected void prepareRepository()
+    {
         String instanceName = this.getInstanceName();
-        String settings     = this.getRepoSettings();
+        String settings = this.getRepoSettings();
 
         SzCoreEnvironment env = SzCoreEnvironment.newBuilder()
                                                  .instanceName(instanceName)
@@ -215,17 +214,16 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
             config.registerDataSource(VIPS);
 
             configMgr.setDefaultConfig(config.export());
-
-        } catch (SzException e) { 
+        } catch (SzException e) {
             throw new RuntimeException(e);
-
         } finally {
             env.destroy();
         }
     }
-    
+
     @AfterAll
-    public void teardownEnvironment() {
+    public void teardownEnvironment()
+    {
         try {
             if (this.env != null) {
                 this.env.destroy();
@@ -249,14 +247,14 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
         throws IOException
     {
         int port = this.server.getActivePort();
-        String uri = "http://127.0.0.1:" + port + "/" 
+        String uri = "http://127.0.0.1:" + port + "/"
             + SzGrpcServer.DATA_MART_PREFIX + endpoint;
-        
+
         URL url = URI.create(uri).toURL();
         StringBuilder sb = new StringBuilder();
         char[] buffer = new char[1024];
         try (InputStream is = url.openStream();
-             InputStreamReader isr = new InputStreamReader(is, UTF_8)) 
+             InputStreamReader isr = new InputStreamReader(is, UTF_8))
         {
             for (int readCount = isr.read(buffer);
                  readCount >= 0;
@@ -271,72 +269,90 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
 
     @Order(100)
     @Test
-    public void testEntitySizeCount() {
+    public void testEntitySizeCount()
+    {
         this.performTest(() -> {
             Connection conn = null;
             try {
                 SzEngine engine = this.getEngine();
 
                 engine.addRecord(SzRecordKey.of(PASSENGERS, "ABC123"), """
-                        {
-                            "NAME_FULL": "Joe Schmoe",
-                            "ADDR_FULL": "101 Main Street; Las Vegas, NV 89101",
-                            "PHONE_NUMBER": "702-555-1212"
-                        }
-                        """);
+                    {
+                        "NAME_FULL": "Joe Schmoe",
+                        "ADDR_FULL": "101 Main Street; Las Vegas, NV 89101",
+                        "PHONE_NUMBER": "702-555-1212"
+                    }
+                    """);
                 engine.addRecord(SzRecordKey.of(EMPLOYEES, "DEF456"), """
-                        {
-                            "NAME_FULL": "Joe Schmoe",
-                            "ADDR_FULL": "101 Main Street; Las Vegas, NV 89101",
-                            "PHONE_NUMBER": "702-555-1212"
-                        }
-                        """);
+                    {
+                        "NAME_FULL": "Joe Schmoe",
+                        "ADDR_FULL": "101 Main Street; Las Vegas, NV 89101",
+                        "PHONE_NUMBER": "702-555-1212"
+                    }
+                    """);
                 engine.addRecord(SzRecordKey.of(VIPS, "GHI789"), """
-                        {
-                            "NAME_FULL": "Jane Smith",
-                            "ADDR_FULL": "555 Main Street; Las Vegas, NV 89101",
-                            "PHONE_NUMBER": "702-777-1414"
-                        }
-                        """);
+                    {
+                        "NAME_FULL": "Jane Smith",
+                        "ADDR_FULL": "555 Main Street; Las Vegas, NV 89101",
+                        "PHONE_NUMBER": "702-777-1414"
+                    }
+                    """);
                 engine.addRecord(SzRecordKey.of(VIPS, "JKL012"), """
-                        {
-                            "NAME_FULL": "Bob Jones",
-                            "ADDR_FULL": "777 Main Street; Las Vegas, NV 89101",
-                            "PHONE_NUMBER": "702-888-1515"
-                        }
-                        """);
-                
+                    {
+                        "NAME_FULL": "Bob Jones",
+                        "ADDR_FULL": "777 Main Street; Las Vegas, NV 89101",
+                        "PHONE_NUMBER": "702-888-1515"
+                    }
+                    """);
+
                 this.awaitTaskCount(4);
-                
-                conn = this.server.getReplicationProvider().getConnectionProvider().getConnection();
-                
-                SzEntitySizeBreakdown breakdown
-                    = this.readReport(ENTITY_SIZE_BREAKDOWN_ENDPOINT,
-                                 SzEntitySizeBreakdown.class);
-                
-                SzEntitySizeBreakdown expected = EntitySizeReports.getEntitySizeBreakdown(conn, null);
 
-                assertEquals(expected, breakdown, "Entity size breakdown obtained over HTTP "
-                        + "does not match object obtained directly from database");
-                
-                List<SzEntitySizeCount> counts = breakdown.getEntitySizeCounts();
+                conn = this.server.getReplicationProvider()
+                                  .getConnectionProvider()
+                                  .getConnection();
 
-                assertEquals(2, counts.size(), "Unexpected number of distinct entity size counts");
+                SzEntitySizeBreakdown breakdown = this.readReport(
+                    ENTITY_SIZE_BREAKDOWN_ENDPOINT,
+                    SzEntitySizeBreakdown.class);
+
+                SzEntitySizeBreakdown expected
+                    = EntitySizeReports.getEntitySizeBreakdown(conn, null);
+
+                assertEquals(
+                    expected,
+                    breakdown,
+                    "Entity size breakdown obtained over HTTP "
+                    + "does not match object obtained directly from database");
+
+                List<SzEntitySizeCount> counts
+                    = breakdown.getEntitySizeCounts();
+
+                assertEquals(
+                    2,
+                    counts.size(),
+                    "Unexpected number of distinct entity size counts");
                 SzEntitySizeCount count2 = counts.get(0);
                 SzEntitySizeCount count1 = counts.get(1);
-                assertEquals(2, count2.getEntitySize(), "Unexpected entity size from breakdown");
-                assertEquals(1, count2.getEntityCount(), "Unexpected entity count from breakdown");
-                assertEquals(1, count1.getEntitySize(), "Unexpected entity size from breakdown");
-                assertEquals(2, count1.getEntityCount(), "Unexpected entity count from breakdown");
-                
+                assertEquals(2, count2.getEntitySize(),
+                             "Unexpected entity size from breakdown");
+                assertEquals(1, count2.getEntityCount(),
+                             "Unexpected entity count from breakdown");
+                assertEquals(1, count1.getEntitySize(),
+                             "Unexpected entity size from breakdown");
+                assertEquals(2, count1.getEntityCount(),
+                             "Unexpected entity count from breakdown");
+
                 count2 = EntitySizeReports.getEntitySizeCount(conn, 2, null);
-                assertEquals(2, count2.getEntitySize(), "Unexpected entity size");
-                assertEquals(1, count2.getEntityCount(), "Unexpected entity count");
+                assertEquals(2, count2.getEntitySize(),
+                             "Unexpected entity size");
+                assertEquals(1, count2.getEntityCount(),
+                             "Unexpected entity count");
 
                 count1 = EntitySizeReports.getEntitySizeCount(conn, 1, null);
-                assertEquals(1, count1.getEntitySize(), "Unexpected entity size from breakdown");
-                assertEquals(2, count1.getEntityCount(), "Unexpected entity count from breakdown");
-
+                assertEquals(1, count1.getEntitySize(),
+                             "Unexpected entity size from breakdown");
+                assertEquals(2, count1.getEntityCount(),
+                             "Unexpected entity count from breakdown");
             } catch (Exception e) {
                 e.printStackTrace();
                 fail("Failed entity size count test with exception", e);
@@ -345,5 +361,4 @@ public class DataMartIntegrationTest extends AbstractGrpcTest {
             }
         });
     }
-
 }

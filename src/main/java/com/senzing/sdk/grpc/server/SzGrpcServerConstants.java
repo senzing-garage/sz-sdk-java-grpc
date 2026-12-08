@@ -32,7 +32,7 @@ public final class SzGrpcServerConstants
      * The default bind address option ({@value}) parameter value.
      */
     public static final String DEFAULT_BIND_ADDRESS_PARAM = "loopback";
-    
+
     /**
      * The default bind address as an {@link InetAddress}.
      */
@@ -60,7 +60,7 @@ public final class SzGrpcServerConstants
     /**
      * The default number of threads for gRPC request handling.
      */
-    public static final int DEFAULT_GRPC_CONCURRENCY 
+    public static final int DEFAULT_GRPC_CONCURRENCY
         = Runtime.getRuntime().availableProcessors() * 4;
 
     /**
@@ -81,7 +81,7 @@ public final class SzGrpcServerConstants
     /**
      * The default stats interval as a string.
      */
-    static final String DEFAULT_LOG_STATS_SECONDS_PARAM 
+    static final String DEFAULT_LOG_STATS_SECONDS_PARAM
         = String.valueOf(DEFAULT_LOG_STATS_SECONDS);
 
     /**
@@ -94,7 +94,7 @@ public final class SzGrpcServerConstants
     /**
      * The config auto refresh period as a string.
      */
-    static final String DEFAULT_REFRESH_CONFIG_SECONDS_PARAM 
+    static final String DEFAULT_REFRESH_CONFIG_SECONDS_PARAM
         = String.valueOf(DEFAULT_REFRESH_CONFIG_SECONDS);
 
     /**

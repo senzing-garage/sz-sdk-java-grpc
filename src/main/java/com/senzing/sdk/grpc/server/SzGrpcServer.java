@@ -11,11 +11,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Date;
-
 import javax.json.Json;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
-
 import com.senzing.cmdline.CommandLineException;
 import com.senzing.cmdline.CommandLineOption;
 import com.senzing.cmdline.DeprecatedOptionWarning;
@@ -32,13 +30,11 @@ import com.senzing.sdk.core.auto.SzAutoCoreEnvironment;
 import com.senzing.sql.SQLUtilities;
 import com.senzing.sql.SQLiteConnector;
 import com.senzing.util.JsonUtilities;
-
 import com.google.protobuf.GeneratedMessage;
 import com.linecorp.armeria.server.HttpService;
 import com.linecorp.armeria.server.Server;
 import com.linecorp.armeria.server.ServerBuilder;
 import com.linecorp.armeria.server.cors.CorsService;
-
 import static com.senzing.sdk.grpc.server.SzGrpcServerConstants.DEFAULT_BIND_ADDRESS;
 import static com.senzing.sdk.grpc.server.SzGrpcServerOption.*;
 import static com.senzing.util.JsonUtilities.parseJsonObject;
@@ -57,7 +53,8 @@ import static com.linecorp.armeria.common.HttpMethod.*;
 public class SzGrpcServer
 {
     // must be in static initializer before ANY Armeria usage
-    static {
+    static
+    {
         System.setProperty("com.linecorp.armeria.transportType", "nio");
     }
 
@@ -72,8 +69,8 @@ public class SzGrpcServer
     private SzEnvironment environment = null;
 
     /**
-     * The flag indicating if this instance should manage
-     * the {@link SzEnvironment}.
+     * The flag indicating if this instance
+     * should manage the {@link SzEnvironment}.
      */
     private boolean manageEnv = false;
 
@@ -114,14 +111,13 @@ public class SzGrpcServer
      *
      * @param options The {@link SzGrpcServerOptions} to use.
      * @return The {@link SzAutoCoreEnvironment} that was created using the
-     *             specified options.
+     *         specified options.
      *
      * @throws IllegalStateException If there is already an active instance of
      *                               {@link
      *                               com.senzing.sdk.core.SzCoreEnvironment}.
      */
-    protected static SzAutoCoreEnvironment
-        createSzAutoCoreEnvironment(
+    protected static SzAutoCoreEnvironment createSzAutoCoreEnvironment(
             SzGrpcServerOptions options)
         throws IllegalStateException
     {
@@ -139,19 +135,21 @@ public class SzGrpcServer
             if (coreDatabaseUri != null) {
                 // get the basic settings
                 String jsonSettings = basicSettingsFromDatabaseUri(
-                        coreDatabaseUri, licenseString);
+                    coreDatabaseUri, licenseString);
 
                 // parse the JSON settings
                 coreSettings = parseJsonObject(jsonSettings);
 
                 // check if our database URL is SQLite
                 if (coreDatabaseUri.toLowerCase()
-                    .startsWith(SQLiteUri.SCHEME_PREFIX)) {
+                        .startsWith(SQLiteUri.SCHEME_PREFIX))
+                {
                     SQLiteUri sqliteUri = SQLiteUri.parse(coreDatabaseUri);
 
                     String path = (sqliteUri.isMemory())
-                            ? sqliteUri.getInMemoryIdentifier()
-                            : sqliteUri.getFile().toString();
+                        ? sqliteUri.getInMemoryIdentifier() : sqliteUri
+                        .getFile()
+                        .toString();
                     Map<String, String> connProps = sqliteUri.getQueryOptions();
 
                     SQLiteConnector connector
@@ -161,12 +159,10 @@ public class SzGrpcServer
                         conn = connector.openConnection();
 
                         bootstrapRepo = ensureSenzingSQLiteSchema(conn);
-
                     } catch (SQLException e) {
                         logError(e, "Failed to install Senzing SQLite schema");
                         throw new IllegalStateException(
-                                "Failed to install Senzing SQLite schema", e);
-
+                            "Failed to install Senzing SQLite schema", e);
                     } finally {
                         // check if it is a memory database
                         if (!sqliteUri.isMemory()) {
@@ -185,10 +181,9 @@ public class SzGrpcServer
         // check if we have no core settings
         if (coreSettings == null) {
             throw new IllegalArgumentException(
-                    "Failed to obtain core settings from "
-                            + "gRPC server options via core "
-                            + "settings or core database URL: "
-                            + options);
+                "Failed to obtain core settings from "
+                + "gRPC server options via core "
+                + "settings or core database URL: " + options);
         }
 
         String settings = JsonUtilities.toJsonText(coreSettings);
@@ -200,17 +195,17 @@ public class SzGrpcServer
         int concurrency = options.getCoreConcurrency();
 
         long refreshSeconds = options.getRefreshConfigSeconds();
-        Duration duration = (refreshSeconds < 0)
-                ? null
-                : Duration.ofSeconds(refreshSeconds);
+        Duration duration
+            = (refreshSeconds < 0) ? null : Duration.ofSeconds(refreshSeconds);
 
-        SzAutoCoreEnvironment env = SzAutoCoreEnvironment.newAutoBuilder()
-                .concurrency(concurrency)
-                .configRefreshPeriod(duration)
-                .settings(settings)
-                .instanceName(instanceName)
-                .verboseLogging(verbose)
-                .build();
+        SzAutoCoreEnvironment env
+            = SzAutoCoreEnvironment.newAutoBuilder()
+                                   .concurrency(concurrency)
+                                   .configRefreshPeriod(duration)
+                                   .settings(settings)
+                                   .instanceName(instanceName)
+                                   .verboseLogging(verbose)
+                                   .build();
 
         // force initialization
         try {
@@ -241,7 +236,7 @@ public class SzGrpcServer
      *                               already actively initialized.
      */
     public SzGrpcServer(SzGrpcServerOptions options)
-            throws IllegalStateException
+        throws IllegalStateException
     {
         this(options, true);
     }
@@ -255,7 +250,7 @@ public class SzGrpcServer
      * {@link com.senzing.sdk.core.SzCoreEnvironment} is allowed in a
      * process at any given time.
      *
-     * @param options     The {@link SzGrpcServerOptions} for this instance.
+     * @param options The {@link SzGrpcServerOptions} for this instance.
      *
      * @param startServer <code>true</code> if the server should be started upon
      *                    construction, otherwise <code>false</code>
@@ -282,12 +277,12 @@ public class SzGrpcServer
      * implementation with an alternate {@link SzEnvironment} will handle the
      * specified options that normally pertain to {@link SzAutoCoreEnvironment}.
      *
-     * @param env         The {@link SzEnvironment} to use.
-     * @param manageEnv   <code>true</code> if the constructed instance should
-     *                    manage (e.g.: destroy) the specified {@link
-     *                    SzEnvironment}, or <code>false</code> if it will be
-     *                    managed externally.
-     * @param options     The {@link SzGrpcServerOptions} for this instance.
+     * @param env The {@link SzEnvironment} to use.
+     * @param manageEnv <code>true</code> if the constructed instance should
+     *                  manage (e.g.: destroy) the specified {@link
+     *                  SzEnvironment}, or <code>false</code> if it will be
+     *                  managed externally.
+     * @param options The {@link SzGrpcServerOptions} for this instance.
      * @param startServer <code>true</code> if the server should be started upon
      *                    construction, otherwise <code>false</code>
      */
@@ -320,26 +315,19 @@ public class SzGrpcServer
                 // get the core settings
                 JsonObject coreSettings = options.getCoreSettings();
                 if (coreSettings == null) {
-                    throw new IllegalArgumentException(
-                            "Cannot specify an "
-                                    + dataMartUri.getClass()
-                                        .getSimpleName()
-                                    + " URI ("
-                                    + dataMartUri.toString()
-                                    + ") if the core settings "
-                                    + "have not been provided.");
+                    throw new IllegalArgumentException("Cannot specify an "
+                        + dataMartUri.getClass().getSimpleName() + " URI ("
+                        + dataMartUri.toString() + ") if the core settings "
+                        + "have not been provided.");
                 }
                 SzCoreSettingsUri coreSettingsUri
                     = (SzCoreSettingsUri) dataMartUri;
                 resolvedUri = coreSettingsUri.resolveUri(coreSettings);
                 if (resolvedUri == null) {
-                    throw new IllegalArgumentException(
-                            "Unable to resolve "
-                                    + dataMartUri
-                                    + " Data Mart URI using "
-                                    + "the provided core settings: "
-                                    + toJsonText(
-                                        coreSettings, true));
+                    throw new IllegalArgumentException("Unable to resolve "
+                        + dataMartUri + " Data Mart URI using "
+                        + "the provided core settings: "
+                        + toJsonText(coreSettings, true));
                 }
             } else {
                 resolvedUri = dataMartUri;
@@ -357,41 +345,37 @@ public class SzGrpcServer
         // path supporting CORS while the other does
         // not. By using the decorator on the whole
         // server, then all paths support CORS.
-        Function<? super HttpService, ? extends HttpService>
-            corsDecorator = null;
+        Function<? super HttpService, ? extends HttpService> corsDecorator
+            = null;
 
         List<String> allowedOrigins = options.getAllowedOrigins();
         if (allowedOrigins != null && allowedOrigins.size() > 0) {
             if (allowedOrigins.contains("*")) {
                 corsDecorator = CorsService.builderForAnyOrigin()
-                        .allowRequestMethods(
-                            GET, HEAD, POST,
-                            PUT, DELETE, OPTIONS)
-                        .allowAllRequestHeaders(true)
-                        .exposeHeaders("*")
-                        .maxAge(3600)
-                        .newDecorator();
+                    .allowRequestMethods(GET, HEAD, POST, PUT, DELETE, OPTIONS)
+                    .allowAllRequestHeaders(true)
+                    .exposeHeaders("*")
+                    .maxAge(3600)
+                    .newDecorator();
             } else {
                 corsDecorator = CorsService.builder(allowedOrigins)
-                        .allowRequestMethods(
-                            GET, HEAD, POST,
-                            PUT, DELETE, OPTIONS)
-                        .allowAllRequestHeaders(true)
-                        .allowCredentials()
-                        .exposeHeaders("*")
-                        .maxAge(3600)
-                        .newDecorator();
+                    .allowRequestMethods(GET, HEAD, POST, PUT, DELETE, OPTIONS)
+                    .allowAllRequestHeaders(true)
+                    .allowCredentials()
+                    .exposeHeaders("*")
+                    .maxAge(3600)
+                    .newDecorator();
             }
         }
 
         // create the server builder
-        this.grpcServerBuilder = Server.builder()
-                .http(new InetSocketAddress(bindAddress, port))
-                .blockingTaskExecutor(concurrency);
+        this.grpcServerBuilder
+            = Server.builder()
+                    .http(new InetSocketAddress(bindAddress, port))
+                    .blockingTaskExecutor(concurrency);
 
         // configure Senzing services onto the server builder
-        this.services.configureServer(this.grpcServerBuilder,
-                                      DATA_MART_PREFIX);
+        this.services.configureServer(this.grpcServerBuilder, DATA_MART_PREFIX);
 
         // decorate with CORS if configured
         if (corsDecorator != null) {
@@ -427,7 +411,7 @@ public class SzGrpcServer
      * <code>null</code> if the data mart is not enabled.
      *
      * @return The {@link SzReplicationProvider} for this instance, or
-     *             <code>null</code> if data mart replication is not enabled.
+     *         <code>null</code> if data mart replication is not enabled.
      */
     public SzReplicationProvider getReplicationProvider()
     {
@@ -439,7 +423,7 @@ public class SzGrpcServer
      * {@code null} if no info message consumer has been configured.
      *
      * @return The {@link Consumer} for publishing INFO messages, or {@code
-     *             null} if none is configured.
+     *         null} if none is configured.
      */
     public Consumer<String> getInfoMessageConsumer()
     {
@@ -451,7 +435,7 @@ public class SzGrpcServer
      * listening.
      *
      * @return The port number on which this {@link SzGrpcServer} is actively
-     *             listening.
+     *         listening.
      *
      * @throws IllegalStateException If this {@link SzGrpcServer} has not been
      *                               started or has been destroyed and is
@@ -461,8 +445,8 @@ public class SzGrpcServer
     {
         if (this.destroyed || this.stopped || !this.started) {
             throw new IllegalStateException(
-                    "There is no active port because the server is not "
-                            + "currently running");
+                "There is no active port because the server is not "
+                + "currently running");
         }
         return this.grpcServer.activeLocalPort();
     }
@@ -479,7 +463,7 @@ public class SzGrpcServer
     {
         if (this.destroyed) {
             throw new IllegalStateException(
-                    "This instance has already been destroyed");
+                "This instance has already been destroyed");
         }
 
         if (!this.started) {
@@ -496,18 +480,15 @@ public class SzGrpcServer
     /**
      * Destroys this instance.
      *
-     * This will stop the server (if running and it
-     * has not already been stopped) and will usually
+     * This will stop the server (if running and it has not already been
+     * stopped) and will usually
      * {@linkplain SzEnvironment#destroy() destroy}
-     * the {@link SzEnvironment} (assuming it is not
-     * being managed externally).
+     * the {@link SzEnvironment} (assuming it is not being managed externally).
      *
      */
     public synchronized void destroy()
     {
-        if (this.destroyed) {
-            return;
-        }
+        if (this.destroyed) return;
         try {
             if (this.started && !this.stopped) {
                 this.grpcServer.stop().join();
@@ -542,7 +523,7 @@ public class SzGrpcServer
      * (which may happen when constructed) and has not been destroyed.
      *
      * @return <code>true</code> if the gRPC server is running, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     public synchronized boolean isRunning()
     {
@@ -553,7 +534,7 @@ public class SzGrpcServer
      * Checks if this instance has been destroyed.
      *
      * @return <code>true</code> if this instance has been destroyed, otherwise
-     *                           <code>false</code>.
+     *         <code>false</code>.
      */
     public synchronized boolean isDestroyed()
     {
@@ -580,18 +561,14 @@ public class SzGrpcServer
                 System.out.println(warning);
                 System.out.println();
             }
-
         } catch (CommandLineException e) {
             System.out.println(e.getMessage());
 
             System.err.println();
-            System.err.println(
-                    "Try the "
-                            + HELP.getCommandLineFlag()
-                            + " option for help.");
+            System.err.println("Try the " + HELP.getCommandLineFlag()
+                               + " option for help.");
             System.err.println();
             System.exit(1);
-
         } catch (Exception e) {
             if (!isLastLoggedException(e)) {
                 logError(e, "Failed to parse command-line arguments");
@@ -615,14 +592,16 @@ public class SzGrpcServer
         // CSOFF: LineLength
         System.out.println("os.arch        = " + System.getProperty("os.arch"));
         System.out.println("os.name        = " + System.getProperty("os.name"));
-        System.out.println("user.dir       = " + System.getProperty("user.dir"));
-        System.out.println("user.home      = " + System.getProperty("user.home"));
-        System.out.println("java.io.tmpdir = " + System.getProperty("java.io.tmpdir"));
+        System.out.println("user.dir       = "
+                           + System.getProperty("user.dir"));
+        System.out.println("user.home      = "
+                           + System.getProperty("user.home"));
+        System.out.println("java.io.tmpdir = "
+                           + System.getProperty("java.io.tmpdir"));
         // CSON: LineLength
 
-        System.out.println(
-                "[" + (new Date()) + "] Senzing gRPC Server: "
-                        + JsonUtilities.toJsonText(startupBuilder));
+        System.out.println("[" + (new Date()) + "] Senzing gRPC Server: "
+                           + JsonUtilities.toJsonText(startupBuilder));
 
         SzGrpcServer server = null;
         try {
@@ -630,7 +609,6 @@ public class SzGrpcServer
                 = new SzGrpcServerOptions(options);
 
             server = new SzGrpcServer(serverOptions);
-
         } catch (Exception e) {
             exitOnError(e);
         }
@@ -639,15 +617,15 @@ public class SzGrpcServer
         final SzGrpcServer finalServer = server;
 
         // guard against null if System.exit() was blocked
-        if (finalServer == null) {
-            return;
-        }
+        if (finalServer == null) return;
 
         // make sure we cleanup if exiting by CTRL-C or due to an exception
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            // IMPORTANT: make sure to destroy the server
-            finalServer.destroy();
-        }));
+        Runtime.getRuntime()
+            .addShutdownHook(
+                new Thread(() -> {
+                    // IMPORTANT: make sure to destroy the server
+                    finalServer.destroy();
+                }));
 
         // block until the server is destroyed (e.g., via shutdown hook)
         try {
@@ -657,9 +635,8 @@ public class SzGrpcServer
                 }
             }
         } catch (InterruptedException e) {
-            logWarning(
-                    "WARNING: Interrupted while waiting"
-                            + " for server shutdown.");
+            logWarning("WARNING: Interrupted while waiting"
+                       + " for server shutdown.");
         }
     }
 
@@ -668,11 +645,11 @@ public class SzGrpcServer
      * {@link Map} of {@link CommandLineOption} keys to {@link Object} command
      * line values.
      *
-     * @param args                The arguments to parse.
+     * @param args The arguments to parse.
      * @param deprecationWarnings The {@link List} of deprecation warnings to
      *                            populate.
-     * @param startupBuilder      The {@link JsonObjectBuilder} to track all the
-     *                            startup options and how they were specified.
+     * @param startupBuilder The {@link JsonObjectBuilder} to track all the
+     *                       startup options and how they were specified.
      * @return The {@link Map} describing the command-line arguments.
      * @throws CommandLineException If a command-line parsing failure occurs.
      */
@@ -681,14 +658,12 @@ public class SzGrpcServer
             String[] args,
             List<DeprecatedOptionWarning> deprecationWarnings,
             JsonObjectBuilder startupBuilder)
-            throws CommandLineException
+        throws CommandLineException
     {
         // parse and process the command-line
         Map<CommandLineOption, Object> result
-            = SzGrpcServerOption.parseCommandLine(
-                args,
-                deprecationWarnings,
-                startupBuilder);
+            = SzGrpcServerOption.parseCommandLine(args, deprecationWarnings,
+                                                  startupBuilder);
 
         // return the result
         return result;
@@ -730,12 +705,12 @@ public class SzGrpcServer
      * the field value is absent then <code>null</code> is returned, otherwise
      * the field value is returned.
      *
-     * @param message   The {@link GeneratedMessage} from which the value is
-     *                  being extracted.
+     * @param message The {@link GeneratedMessage} from which the value is being
+     *                extracted.
      * @param fieldName The name of the field for which the value is being
      *                  extracted.
      * @return The value of the field or <code>null</code> if the value has not
-     *             been explicitly set.
+     *         been explicitly set.
      * @deprecated Use {@link
      *             SzGrpcServices#getString(GeneratedMessage,
      *             String)} instead.
