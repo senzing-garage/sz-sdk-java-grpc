@@ -54,12 +54,15 @@ shared Java coding standards. No API changes.
   `senzing-commons` brings it in at two versions (2.20.0 via
   `commons-csv` and 2.22.0 via `commons-configuration2`); the override
   can be removed once `senzing-commons` aligns them.
-- `data-mart-replicator` 2.1.0 now brings in `org.postgresql/postgresql`
-  42.7.14 (addresses CVE-2026-54291, SCRAM authentication
-  denial-of-service in pgjdbc) and `com.rabbitmq/amqp-client` 5.37.0
-  (addresses CVE-2026-63337, CVE-2026-69219 and CVE-2026-75516)
-  directly, so the interim `dependencyManagement` overrides for both
-  have been removed.
+- Updated the transitive `org.postgresql/postgresql` dependency (via
+  `data-mart-replicator`) to 42.7.14, addressing CVE-2026-54291 (SCRAM
+  authentication denial-of-service in pgjdbc).
+- Updated the transitive `com.rabbitmq/amqp-client` dependency (via
+  `data-mart-replicator`) to 5.37.0, addressing CVE-2026-63337,
+  CVE-2026-69219 and CVE-2026-75516.
+- Both of these were first fixed with interim `dependencyManagement`
+  overrides. `data-mart-replicator` 2.1.0 now brings in the same
+  versions directly, so 1.0.2 ships without those two overrides.
 
 #### Test-scope dependency updates
 
@@ -69,32 +72,30 @@ shared Java coding standards. No API changes.
 
 #### sz-sdk-java submodule
 
-- Advanced the `sz-sdk-java` submodule pointer from the 4.3.0 release
-  tag to the current `main` branch (commit `b8c0f7a`) to pick up the
-  modernized JNI layer (`Modernize JNI layer (native error-mapping
-  cutover) (#356)` and `feat(core): move exception code→class mapping
-  into the native layer (#361)`). The prior 4.3.0 test code no longer
-  compiles against the `staging-v4` native library after the JNI
-  modernization.
-- Further advanced the `sz-sdk-java` submodule pointer from `b8c0f7a`
-  to `ed1df66` to pick up `macOS test-JVM libzip fix + GDEV-4364
-  redo-test compat (#375)`. GDEV-4364 makes the engine enqueue a
-  `REPAIR_ENTITY` redo when `deleteRecord()` removes an entity's last
-  observation, which broke the `testCountRedoRecordsZero` and
-  `testGetRedoRecordZero` empty-queue assertions against
-  `staging-v4`; the shared tests now drain those redos first.
-- Further advanced the `sz-sdk-java` submodule pointer from `ed1df66`
-  to `c22225b` to pick up `Update test install check for Senzing
-  4.5.0 config files (#400)`. Senzing 4.5.0 compiles `cfgVariant.json`
-  into `libSz` and no longer installs it, so the shared test
-  harness's `InstallLocations` check failed every test class with
-  `InvalidInstallationException` against `staging-v4`; it now checks
-  for the config files 4.5.0 still installs.
-- Further advanced the `sz-sdk-java` submodule pointer from `c22225b`
-  to `de29ea5` to pick up `Stop requiring defaultGNRCP.config in the
-  test install check (#418)` and `Adopt java-coding-standards 0.8.0
-  and fix javadoc snippet markup (#420)`, along with the submodule's
-  own dependency bumps and `SzCoreEnvironment` locking fixes.
+- Advanced the `sz-sdk-java` submodule pointer from the `4.3.0`
+  release tag to `de29ea5` on `main`. The shared tests compiled from
+  the submodule need these changes to build and pass against current
+  Senzing releases:
+  - The modernized JNI layer (`Modernize JNI layer (native
+    error-mapping cutover) (#356)` and `feat(core): move exception
+    code→class mapping into the native layer (#361)`). The 4.3.0 test
+    code no longer compiles against the `staging-v4` native library.
+  - `macOS test-JVM libzip fix + GDEV-4364 redo-test compat (#375)`.
+    GDEV-4364 makes the engine enqueue a `REPAIR_ENTITY` redo when
+    `deleteRecord()` removes an entity's last observation, which broke
+    the `testCountRedoRecordsZero` and `testGetRedoRecordZero`
+    empty-queue assertions; the shared tests now drain those redos
+    first.
+  - `Update test install check for Senzing 4.5.0 config files (#400)`
+    and `Stop requiring defaultGNRCP.config in the test install check
+    (#418)`. Senzing 4.5.0 compiles `cfgVariant.json` into `libSz` and
+    no longer installs it, so the shared test harness's
+    `InstallLocations` check failed every test class with
+    `InvalidInstallationException`; it now checks only for config
+    files that 4.5.0 still installs.
+  - `Adopt java-coding-standards 0.8.0 and fix javadoc snippet markup
+    (#420)`, along with the submodule's own dependency updates and
+    `SzCoreEnvironment` locking fixes.
 - Loosened the `RUNTIME_SENZING_VERSION` static-block strip regex in
   the `copy-install-utilities` maven-replacer-plugin execution
   (`static \{` → `static\s*\{`) to match the reformatted `static\n{`
