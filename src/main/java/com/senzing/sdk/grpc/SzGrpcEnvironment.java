@@ -9,15 +9,12 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
-
 import javax.json.Json;
 import javax.json.JsonException;
 import javax.json.JsonObject;
-
 import io.grpc.Channel;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
-
 import com.senzing.sdk.SzConfigManager;
 import com.senzing.sdk.SzDiagnostic;
 import com.senzing.sdk.SzEngine;
@@ -25,7 +22,6 @@ import com.senzing.sdk.SzEnvironment;
 import com.senzing.sdk.SzException;
 import com.senzing.sdk.SzProduct;
 import com.senzing.sdk.core.SzCoreUtilities;
-
 import static com.senzing.sdk.grpc.proto.SzEngineProto.*;
 import static com.senzing.util.JsonUtilities.*;
 
@@ -61,7 +57,7 @@ public class SzGrpcEnvironment implements SzEnvironment
 
     /**
      * The prefix for the reason string in a Senzing gRPC error.
-q     */
+     q     */
     public static final String REASON_PREFIX = "SENZ";
 
     /**
@@ -71,36 +67,32 @@ q     */
     public static final String REASON_SPLITTER = "|";
 
     /**
-     * Enumerates the possible states for an instance
-     * of {@link SzGrpcEnvironment}.
+     * Enumerates the possible states for an
+     * instance of {@link SzGrpcEnvironment}.
      */
     private enum State
     {
         /**
-         * If an {@link SzGrpcEnvironment} instance is
-         * in the "active" state then it is initialized
-         * and ready to use.  Only one instance of
+         * If an {@link SzGrpcEnvironment} instance is in the "active" state
+         * then it is initialized and ready to use. Only one instance of
          * {@link SzGrpcEnvironment} can exist in the
          * {@link #ACTIVE} or {@link #DESTROYING} state
-         * because Senzing environment cannot be
-         * initialized heterogeneously within a single
-         * process.
-         * 
+         * because Senzing environment cannot be initialized heterogeneously
+         * within a single process.
+         *
          * @see SenzingSdk#getActiveInstance()
          */
         ACTIVE,
 
         /**
-         * An instance {@link SzGrpcEnvironment} moves
-         * to the "destroying" state when the {@link
-         * #destroy()} method has been called but has
-         * not yet completed any Senzing operations that
-         * are already in-progress.  In this state, the
+         * An instance {@link SzGrpcEnvironment} moves to the
+         * "destroying" state when the {@link #destroy()} method
+         * has been called but has not yet completed any Senzing
+         * operations that are already in-progress. In this state, the
          * {@link SzGrpcEnvironment} will fast-fail any
-         * newly attempted operations with an {@link
-         * IllegalStateException}, but will complete
-         * those Senzing operations that were initiated
-         * before {@link #destroy()} was called.
+         * newly attempted operations with an {@link IllegalStateException}, but
+         * will complete those Senzing operations that were initiated before
+         * {@link #destroy()} was called.
          */
         DESTROYING,
 
@@ -108,11 +100,9 @@ q     */
          * An instance of {@link SzGrpcEnvironment}
          * moves to the "destroyed" state when the
          * {@link #destroy()} method has completed and
-         * there are no more Senzing operations that are
-         * in-progress.  Once an {@link #ACTIVE}
-         * instance moves to {@link #DESTROYED} then a
-         * new active instance can be created and
-         * initialized.
+         * there are no more Senzing operations that are in-progress. Once an
+         * {@link #ACTIVE} instance moves to {@link #DESTROYED} then a new
+         * active instance can be created and initialized.
          */
         DESTROYED;
     }
@@ -149,7 +139,7 @@ q     */
      */
     private State state = null;
 
-    /** 
+    /**
      * The number of currently executing operations.
      */
     private int executingCount = 0;
@@ -167,12 +157,12 @@ q     */
     /**
      * Provides an interface for initializing an instance of
      * {@link SzGrpcEnvironment}.
-     * 
+     *
      * <p>
      * This interface is not needed to use {@link SzGrpcEnvironment}. It is only
      * needed if you are extended {@link SzGrpcEnvironment}.
      * </p>
-     * 
+     *
      * <p>
      * This is provided for derived classes of {@link SzGrpcEnvironment} to
      * initialize their super class and is typically implemented by extending
@@ -183,7 +173,7 @@ q     */
     {
         /**
          * Gets the gRPC {@link Channel} to use.
-         * 
+         *
          * @return The gRPC {@link Channel} to use.
          */
         Channel getChannel();
@@ -192,27 +182,26 @@ q     */
     /**
      * Provides a base class for builder implementations of
      * {@link SzGrpcEnvironment} and its derived classes.
-     * 
+     *
      * <p>
      * This class is not used in the usage of {@link SzGrpcEnvironment}. It is
      * only needed if you are extending {@link SzGrpcEnvironment}.
      * </p>
-     * 
+     *
      * <p>
      * This class allows the derived builder to return references to its own
      * environment class and to its own builder type rather than base classes.
      * When extending {@link SzGrpcEnvironment} you should provide an
      * implementation of this class that is specific to your derived class.
      * </p>
-     * 
+     *
      * @param <E> The {@link SzGrpcEnvironment}-derived class built by instances
      *            of this class.
-     * @param <B> The {@link AbstractBuilder}-derived
-     *            class of the implementation.
+     * @param <B> The {@link AbstractBuilder}-derived class of the
+     *            implementation.
      */
-    public abstract static class AbstractBuilder<
-        E extends SzGrpcEnvironment, B extends AbstractBuilder<E, B>>
-        implements Initializer 
+    public abstract static class AbstractBuilder<E extends SzGrpcEnvironment,
+        B extends AbstractBuilder<E, B>> implements Initializer
     {
         /**
          * The gRPC {@link Channel} for this instance.
@@ -227,14 +216,13 @@ q     */
             this.channel = null;
         }
 
-
         /**
-         * Gets the gRPC {@link Channel} with which to initialize the 
+         * Gets the gRPC {@link Channel} with which to initialize the
          * {@link SzGrpcEnvironment}.
-         * 
+         *
          * @return The gRPC {@link Channel} with which to initialize the {@link
-         *             SzGrpcEnvironment}.
-         * 
+         *         SzGrpcEnvironment}.
+         *
          */
         @Override
         public Channel getChannel()
@@ -245,10 +233,10 @@ q     */
         /**
          * Provides the gRPC {@link Channel} to
          * initialize the {@link SzGrpcEnvironment}.
-         * 
+         *
          * @param channel The gRPC {@link Channel} to initialize the {@link
          *                SzGrpcEnvironment}.
-         * 
+         *
          * @return A reference to this instance.
          */
         @SuppressWarnings("unchecked")
@@ -262,19 +250,19 @@ q     */
         /**
          * Implement this method to create a new {@link SzGrpcEnvironment}
          * instance of type <code>E</code> based on this builder instance.
-         * 
+         *
          * @return The newly created {@link SzGrpcEnvironment} instance of type
-         *             <code>E</code>.
+         *         <code>E</code>.
          */
-        public abstract E build() throws IllegalStateException;
+        public abstract E build()
+            throws IllegalStateException;
     }
 
     /**
      * The builder class for creating an instance of {@link SzGrpcEnvironment}.
      */
     public static class Builder
-        extends AbstractBuilder<SzGrpcEnvironment,
-                                Builder>
+        extends AbstractBuilder<SzGrpcEnvironment, Builder>
     {
         /**
          * Default constructor.
@@ -287,7 +275,7 @@ q     */
         /**
          * Creates a new {@link SzGrpcEnvironment} instance based on this
          * {@link Builder} instance.
-         * 
+         *
          * @return The newly created {@link SzGrpcEnvironment} instance.
          */
         @Override
@@ -304,14 +292,14 @@ q     */
     /**
      * Creates a new instance of {@link Builder} for setting up an instance of
      * {@link SzEnvironment}.
-     * 
+     *
      * <p>
      * <b>Alternatively</b>, you can directly call the {@link Builder#Builder()}
      * constructor.
      * </p>
-     * 
+     *
      * @return The {@link Builder} for configuring and initializing the {@link
-     *             SzGrpcEnvironment}.
+     *         SzGrpcEnvironment}.
      */
     public static Builder newBuilder()
     {
@@ -324,29 +312,28 @@ q     */
      * {@link #destroy()}.  However, you can be assured the constructed
      * instance will <b>not</b> use the specified {@link Channel} once it is
      * {@linkplain #isDestroyed() destroyed}.
-     *  
+     *
      * @param initializer The {@link Initializer} with which to construct.
      */
-    protected SzGrpcEnvironment(Initializer initializer) 
+    protected SzGrpcEnvironment(Initializer initializer)
     {
         Objects.requireNonNull(initializer, "The Initializer cannot be null");
         Objects.requireNonNull(
-            initializer.getChannel(), 
+            initializer.getChannel(),
             "The Initializer is invalid.  The gRPC Channel cannot be null");
-        
+
         // set the fields
-        this.readWriteLock  = new ReentrantReadWriteLock(true);
-        this.grpcChannel    = initializer.getChannel();
-        this.state          = State.ACTIVE;
+        this.readWriteLock = new ReentrantReadWriteLock(true);
+        this.grpcChannel = initializer.getChannel();
+        this.state = State.ACTIVE;
     }
 
     /**
      * Package-private method for obtaining the underling GRPC channel.
-     * 
+     *
      * @return The {@link Channel} with which this instance was constructed.
-     * 
-     * @throws IllegalStateException If this instance
-     *                               has already been
+     *
+     * @throws IllegalStateException If this instance has already been
      *                               destroyed.
      */
     Channel getChannel()
@@ -362,7 +349,7 @@ q     */
      * successful. This will throw any exception produced by the {@link
      * Callable} task, wrapping it in an {@link SzException} if it is a checked
      * exception that is not of type {@link SzException}.
-     * 
+     *
      * <p>
      * If overriding ths method, you should throw an {@link
      * IllegalStateException} if this instance has already been {@linkplain
@@ -372,7 +359,7 @@ q     */
      * #destroy()} should not complete until <b>all</b> in-flight tasks
      * complete.
      * </p>
-     * 
+     *
      * @param <T> The return type.
      * @param task The {@link Callable} task to execute.
      * @return The result from the {@link Callable} task.
@@ -396,18 +383,14 @@ q     */
                 // increment the executing count
                 this.executingCount++;
             }
-        
-            return task.call();
 
+            return task.call();
         } catch (StatusRuntimeException e) {
             throw createSzException(e.getStatus(), e);
-
         } catch (SzException | RuntimeException e) {
             throw e;
-
         } catch (Exception e) {
             throw new SzException(e);
-
         } finally {
             synchronized (this.monitor) {
                 this.executingCount--;
@@ -420,27 +403,25 @@ q     */
     /**
      * Creates an {@link SzException} from the specified {@link Status} and
      * {@link Exception}.
-     * 
+     *
      * @param status The gRPC {@link Status} describing the failure.
-     * 
+     *
      * @param e The original {@link Exception} describing the cause of the
      *          failure (typically an instance of {@link
      *          io.grpc.StatusException} or {@link StatusRuntimeException}).
-     * 
+     *
      * @return A new {@link SzException} representing the specified {@link
-     *           StatusRuntimeException}.
+     *         StatusRuntimeException}.
      */
-    public static SzException createSzException(Status status, Exception e) 
-    {   
+    public static SzException createSzException(Status status, Exception e)
+    {
         String description = status.getDescription();
         if (description != null) {
             description = description.trim();
         }
 
         // no description, handle that
-        if (description == null) {
-            return new SzException(e);
-        }
+        if (description == null) return new SzException(e);
 
         try {
             // check if we do not have JSON for some reason
@@ -451,8 +432,8 @@ q     */
             // try to parse as a JsonObject
             JsonObject jsonObj = null;
             try {
-                jsonObj = Json.createReader(
-                    new StringReader(description)).readObject();
+                jsonObj = Json.createReader(new StringReader(description))
+                              .readObject();
             } catch (Exception e2) {
                 return new SzException(description, e);
             }
@@ -471,9 +452,7 @@ q     */
             }
 
             // check if no reason
-            if (reason == null) {
-                return new SzException(description, e);
-            }
+            if (reason == null) return new SzException(description, e);
 
             // check if the reason begins with expected prefix
             if (!reason.startsWith(REASON_PREFIX)) {
@@ -495,21 +474,22 @@ q     */
                 // did not parse as an integer
                 return new SzException(description, e);
             }
-            
+
             // get the error message
-            String message = (index < (reason.length() - 1)) 
+            String message = (index < (reason.length() - 1))
                 ? reason.substring(index + 1) : "";
 
             // attempt to get additional information for the exception
             // CSOFF: LineLength
-            String          text        = getString(jsonObj, TEXT_FIELD_KEY);
-            String          function    = getString(jsonObj, FUNCTION_FIELD_KEY);
-            List<String>    stackTrace  = getStrings(jsonObj, STACK_TRACE_FIELD_KEY);
+            String text = getString(jsonObj, TEXT_FIELD_KEY);
+            String function = getString(jsonObj, FUNCTION_FIELD_KEY);
+            List<String> stackTrace
+                = getStrings(jsonObj, STACK_TRACE_FIELD_KEY);
             // CSON: LineLength
 
             if (text != null || function != null || stackTrace != null) {
-                StringWriter    sw = new StringWriter();
-                PrintWriter     pw = new PrintWriter(sw);
+                StringWriter sw = new StringWriter();
+                PrintWriter pw = new PrintWriter(sw);
                 pw.println(message);
                 if (text != null && text.trim().length() > 0) {
                     pw.println();
@@ -526,13 +506,12 @@ q     */
                         pw.println("  - " + stackFrame);
                     }
                 }
-                pw.flush(); // for good measure
+                pw.flush();  // for good measure
                 message = sw.toString();
             }
-        
+
             // now return the SzException for the error code and message
             return SzCoreUtilities.createSzException(errorCode, message);
-
         } catch (JsonException e2) {
             // the does not appear to be JSON, use it directly
             return new SzException(description, e);
@@ -541,7 +520,7 @@ q     */
 
     /**
      * Gets the number of currently executing operations.
-     * 
+     *
      * @return The number of currently executing operations.
      */
     int getExecutingCount()
@@ -564,15 +543,15 @@ q     */
             if (this.state != State.ACTIVE) {
                 throw new IllegalStateException(
                     "The SzGrpcEnvironment instance"
-                        + " has already been destroyed.");
+                    + " has already been destroyed.");
             }
         }
     }
 
     /**
-     * Returns an {@link SzProduct} implementation that will execute its 
+     * Returns an {@link SzProduct} implementation that will execute its
      * operations over the gRPC protocol to the server associated with this
-     * instance.  This implementation returns an instance of 
+     * instance.  This implementation returns an instance of
      * {@link SzGrpcProduct}.
      * <p>
      * {@inheritDoc}
@@ -592,9 +571,9 @@ q     */
     }
 
     /**
-     * Returns an {@link SzEngine} implementation that will execute its 
+     * Returns an {@link SzEngine} implementation that will execute its
      * operations over the gRPC protocol to the server associated with this
-     * instance.  This implementation returns an instance of 
+     * instance.  This implementation returns an instance of
      * {@link SzGrpcEngine}.
      * <p>
      * {@inheritDoc}
@@ -614,9 +593,9 @@ q     */
     }
 
     /**
-     * Returns an {@link SzConfigManager} implementation that will execute its 
+     * Returns an {@link SzConfigManager} implementation that will execute its
      * operations over the gRPC protocol to the server associated with this
-     * instance.  This implementation returns an instance of 
+     * instance.  This implementation returns an instance of
      * {@link SzGrpcConfigManager}.
      * <p>
      * {@inheritDoc}
@@ -637,9 +616,9 @@ q     */
     }
 
     /**
-     * Returns an {@link SzDiagnostic} implementation that will execute its 
+     * Returns an {@link SzDiagnostic} implementation that will execute its
      * operations over the gRPC protocol to the server associated with this
-     * instance.  This implementation returns an instance of 
+     * instance.  This implementation returns an instance of
      * {@link SzGrpcDiagnostic}.
      * <p>
      * {@inheritDoc}
@@ -674,7 +653,7 @@ q     */
             // get a read lock to ensure we remain active while
             // executing the operation
             lock = this.acquireReadLock();
-            
+
             // ensure we have initialized the engine or diagnostic
             synchronized (this.monitor) {
                 this.ensureActive();
@@ -688,20 +667,16 @@ q     */
 
             // get the active config ID from the gRPC server
             GetActiveConfigIdRequest request
-                = GetActiveConfigIdRequest
-                    .newBuilder().build();
+                = GetActiveConfigIdRequest.newBuilder().build();
 
             // get the response
-            GetActiveConfigIdResponse response
-                = this.execute(() -> {
-                return this.grpcEngine
-                    .getBlockingStub()
-                    .getActiveConfigId(request);
+            GetActiveConfigIdResponse response = this.execute(() -> {
+                return this.grpcEngine.getBlockingStub()
+                                      .getActiveConfigId(request);
             });
-            
+
             // return the config ID
             return response.getResult();
-            
         } finally {
             lock = this.releaseLock(lock);
         }
@@ -723,7 +698,7 @@ q     */
             // get a read lock to ensure we remain active while
             // executing the operation
             lock = this.acquireReadLock();
-            
+
             // ensure we have initialized the engine or diagnostic
             synchronized (this.monitor) {
                 this.ensureActive();
@@ -736,14 +711,15 @@ q     */
             }
 
             // reinitialize the gRPC server
-            ReinitializeRequest request = ReinitializeRequest
-                .newBuilder().setConfigId(configId).build();
+            ReinitializeRequest request
+                = ReinitializeRequest.newBuilder()
+                                     .setConfigId(configId)
+                                     .build();
 
             // execute the reinitialization
             this.execute(() -> {
                 return this.grpcEngine.getBlockingStub().reinitialize(request);
             });
-            
         } finally {
             lock = this.releaseLock(lock);
         }
@@ -755,12 +731,12 @@ q     */
      * in-flight operations from {@link #execute(Callable)} complete, but will
      * prevent further tasks to be invoked via the
      * {@link #execute(Callable)} method.
-     * 
+     *
      * <p>
-     * <b>NOTE:</b> This method will <b>not</b> {@linkplain 
+     * <b>NOTE:</b> This method will <b>not</b> {@linkplain
      * io.grpc.ManagedChannel#shutdown() shutdown} the associated gRPC
      * {@link io.grpc.ManagedChannel}.
-     * 
+     *
      * <p>
      * {@inheritDoc}
      */
@@ -771,9 +747,7 @@ q     */
         try {
             synchronized (this.monitor) {
                 // check if this has already been called
-                if (this.state != State.ACTIVE) {
-                    return;
-                }
+                if (this.state != State.ACTIVE) return;
 
                 // set the flag for destroying
                 this.state = State.DESTROYING;
@@ -789,11 +763,10 @@ q     */
             if (exeCount > 0) {
                 throw new IllegalStateException(
                     "Acquired write lock for destroying"
-                        + " environment while tasks"
-                        + " still executing: "
-                        + exeCount);
+                    + " environment while tasks" + " still executing: "
+                    + exeCount);
             }
-            
+
             // once we get here we can really shut things down
             this.grpcEngine = null;
             this.grpcDiagnostic = null;
@@ -823,11 +796,11 @@ q     */
             return this.state != State.ACTIVE;
         }
     }
-    
+
     /**
      * Acquires an exclusive write lock from this instance's
      * {@link ReentrantReadWriteLock}.
-     * 
+     *
      * @return The {@link Lock} that was acquired.
      */
     private Lock acquireWriteLock()
@@ -838,9 +811,9 @@ q     */
     }
 
     /**
-     * Acquires a shared read lock from this instance's 
+     * Acquires a shared read lock from this instance's
      * {@link ReentrantReadWriteLock}.
-     * 
+     *
      * @return The {@link Lock} that was acquired.
      */
     private Lock acquireReadLock()
@@ -852,9 +825,9 @@ q     */
 
     /**
      * Releases the specified {@link Lock} if not <code>null</code>.
-     * 
+     *
      * @param lock The {@link Lock} to be released.
-     * 
+     *
      * @return Always returns <code>null</code>.
      */
     private Lock releaseLock(Lock lock)

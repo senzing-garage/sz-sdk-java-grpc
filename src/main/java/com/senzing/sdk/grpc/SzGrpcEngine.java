@@ -1,18 +1,14 @@
 package com.senzing.sdk.grpc;
 
 import java.util.Set;
-
 import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObjectBuilder;
-
 import java.io.StringWriter;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.LinkedHashMap;
-
 import io.grpc.Channel;
-
 import com.senzing.sdk.SzBadInputException;
 import com.senzing.sdk.SzEngine;
 import com.senzing.sdk.SzEntityIds;
@@ -22,7 +18,6 @@ import com.senzing.sdk.SzNotFoundException;
 import com.senzing.sdk.SzRecordKey;
 import com.senzing.sdk.SzRecordKeys;
 import com.senzing.sdk.SzUnknownDataSourceException;
-
 import com.senzing.sdk.grpc.proto.SzEngineGrpc;
 import com.senzing.sdk.grpc.proto.SzEngineGrpc.SzEngineBlockingStub;
 import com.senzing.sdk.grpc.proto.SzEngineProto.AddRecordRequest;
@@ -94,7 +89,7 @@ public class SzGrpcEngine implements SzEngine
     /**
      * The error message format for an invalid export handle.
      */
-    private static final String INVALID_EXPORT_HANDLE_MESSAGE 
+    private static final String INVALID_EXPORT_HANDLE_MESSAGE
         = "Invalid Export Handle [{0}]";
 
     /**
@@ -108,7 +103,7 @@ public class SzGrpcEngine implements SzEngine
     private SzEngineBlockingStub blockingStub = null;
 
     /**
-     * The {@link Map} of {@link Long} export handle keys to 
+     * The {@link Map} of {@link Long} export handle keys to
      * {@link Iterator} values for the streamed export report.
      */
     private final Map<Long, Iterator<String>> exportReportMaps;
@@ -136,23 +131,23 @@ public class SzGrpcEngine implements SzEngine
 
         /**
          * Constructs with the specified response iterator.
-         * 
+         *
          * @param iter The response iterator.
          */
         private CsvExportIterator(
             Iterator<StreamExportCsvEntityReportResponse> iter)
         {
             this.iter = iter;
-            
+
             // check if we have a next element to force blocking for first
             this.iter.hasNext();
         }
 
         /**
          * Checks if we have further export content.
-         * 
+         *
          * @return <code>true</code> if there is additional export content,
-         *                           otherwise <code>false</code>.
+         *         otherwise <code>false</code>.
          */
         @Override
         public boolean hasNext()
@@ -162,7 +157,7 @@ public class SzGrpcEngine implements SzEngine
 
         /**
          * Gets the next line of export content.
-         * 
+         *
          * @return The next line of export content.
          */
         @Override
@@ -186,7 +181,7 @@ public class SzGrpcEngine implements SzEngine
 
         /**
          * Constructs with the specified response iterator.
-         * 
+         *
          * @param iter The response iterator.
          */
         private JsonExportIterator(
@@ -197,12 +192,12 @@ public class SzGrpcEngine implements SzEngine
             // check if we have a next element to force blocking for first
             this.iter.hasNext();
         }
-        
+
         /**
          * Checks if we have further export content.
-         * 
+         *
          * @return <code>true</code> if there is additional export content,
-         *                           otherwise <code>false</code>.
+         *         otherwise <code>false</code>.
          */
         @Override
         public boolean hasNext()
@@ -212,7 +207,7 @@ public class SzGrpcEngine implements SzEngine
 
         /**
          * Gets the next line of export content.
-         * 
+         *
          * @return The next line of export content.
          */
         @Override
@@ -225,14 +220,13 @@ public class SzGrpcEngine implements SzEngine
 
     /**
      * Package-access constructor.
-     * 
-     * @param environment the {@link SzGrpcEnvironment}
-     *                     with which to construct.
+     *
+     * @param environment the {@link SzGrpcEnvironment} with which to construct.
      */
     protected SzGrpcEngine(SzGrpcEnvironment environment)
     {
         this.env = environment;
-        
+
         Channel channel = this.env.getChannel();
 
         this.blockingStub = SzEngineGrpc.newBlockingStub(channel);
@@ -242,7 +236,7 @@ public class SzGrpcEngine implements SzEngine
 
     /**
      * Gets the next export handle to use.
-     * 
+     *
      * @return The next export handle to use.
      */
     private long getNextExportHandle()
@@ -271,13 +265,13 @@ public class SzGrpcEngine implements SzEngine
      * </pre>
      * @param entityIds The non-null {@link Set} of non-null {@link Long} entity
      *                  ID's.
-     * 
+     *
      * @return The encoded JSON string of entity ID's.
      */
     protected static String encodeEntityIds(Set<Long> entityIds)
     {
-        JsonObjectBuilder   job = Json.createObjectBuilder();
-        JsonArrayBuilder    jab = Json.createArrayBuilder();
+        JsonObjectBuilder job = Json.createObjectBuilder();
+        JsonArrayBuilder jab = Json.createArrayBuilder();
 
         for (Long entityId : entityIds) {
             JsonObjectBuilder job2 = Json.createObjectBuilder();
@@ -286,7 +280,7 @@ public class SzGrpcEngine implements SzEngine
         }
 
         job.add("ENTITIES", jab);
-        
+
         StringWriter sw = new StringWriter();
         Json.createWriter(sw).writeObject(job.build());
         return sw.toString();
@@ -316,13 +310,13 @@ public class SzGrpcEngine implements SzEngine
      * </pre>
      * @param recordKeys The non-null {@link Set} of non-null {@link
      *                   SzRecordKey} instances.
-     * 
+     *
      * @return The encoded JSON string of record keys.
      */
     protected static String encodeRecordKeys(Set<SzRecordKey> recordKeys)
     {
-        JsonObjectBuilder   job = Json.createObjectBuilder();
-        JsonArrayBuilder    jab = Json.createArrayBuilder();
+        JsonObjectBuilder job = Json.createObjectBuilder();
+        JsonArrayBuilder jab = Json.createArrayBuilder();
 
         for (SzRecordKey recordKey : recordKeys) {
             JsonObjectBuilder job2 = Json.createObjectBuilder();
@@ -352,13 +346,13 @@ public class SzGrpcEngine implements SzEngine
      *    }
      * </pre>
      * @param dataSources The {@link Set} of {@link String} data source codes.
-     * 
+     *
      * @return The encoded JSON string of record keys.
      */
     protected static String encodeDataSources(Set<String> dataSources)
     {
-        JsonObjectBuilder   job = Json.createObjectBuilder();
-        JsonArrayBuilder    jab = Json.createArrayBuilder();
+        JsonObjectBuilder job = Json.createObjectBuilder();
+        JsonArrayBuilder jab = Json.createArrayBuilder();
 
         for (String dataSourceCode : dataSources) {
             jab.add(dataSourceCode);
@@ -373,7 +367,7 @@ public class SzGrpcEngine implements SzEngine
 
     /**
      * Gets the underlying {@link SzEngineBlockingStub} for this instance.
-     * 
+     *
      * @return The underlying {@link SzEngineBlockingStub} for this instance.
      */
     protected SzEngineBlockingStub getBlockingStub()
@@ -392,9 +386,9 @@ public class SzGrpcEngine implements SzEngine
         throws SzException
     {
         this.env.execute(() -> {
-            PrimeEngineRequest request 
+            PrimeEngineRequest request
                 = PrimeEngineRequest.newBuilder().build();
-            
+
             return this.getBlockingStub().primeEngine(request);
         });
     }
@@ -410,9 +404,8 @@ public class SzGrpcEngine implements SzEngine
         throws SzException
     {
         return this.env.execute(() -> {
-            GetStatsRequest request 
-                = GetStatsRequest.newBuilder().build();
-            
+            GetStatsRequest request = GetStatsRequest.newBuilder().build();
+
             GetStatsResponse response
                 = this.getBlockingStub().getStats(request);
 
@@ -430,17 +423,16 @@ public class SzGrpcEngine implements SzEngine
     public String addRecord(SzRecordKey recordKey,
                              String recordDefinition,
                              Set<SzFlag> flags)
-        throws SzUnknownDataSourceException,
-               SzBadInputException, SzException
+        throws SzUnknownDataSourceException, SzBadInputException, SzException
     {
         return this.env.execute(() -> {
-            AddRecordRequest request 
-                = AddRecordRequest.newBuilder()
-                    .setDataSourceCode(recordKey.dataSourceCode())
-                    .setRecordId(recordKey.recordId())
-                    .setRecordDefinition(recordDefinition)
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+            AddRecordRequest request = AddRecordRequest.newBuilder()
+                .setDataSourceCode(recordKey.dataSourceCode())
+                .setRecordId(recordKey.recordId())
+                .setRecordDefinition(recordDefinition)
+                .setFlags(SzFlag.toLong(flags))
+                .build();
+
             AddRecordResponse response
                 = this.getBlockingStub().addRecord(request);
 
@@ -460,12 +452,13 @@ public class SzGrpcEngine implements SzEngine
         throws SzException
     {
         return this.env.execute(() -> {
-            GetRecordPreviewRequest request 
+            GetRecordPreviewRequest request
                 = GetRecordPreviewRequest.newBuilder()
-                    .setRecordDefinition(recordDefinition)
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
-            GetRecordPreviewResponse response 
+                                         .setRecordDefinition(recordDefinition)
+                                         .setFlags(SzFlag.toLong(flags))
+                                         .build();
+
+            GetRecordPreviewResponse response
                 = this.getBlockingStub().getRecordPreview(request);
 
             return response.getResult();
@@ -480,15 +473,15 @@ public class SzGrpcEngine implements SzEngine
      */
     @Override
     public String deleteRecord(SzRecordKey recordKey, Set<SzFlag> flags)
-            throws SzUnknownDataSourceException, SzException 
+        throws SzUnknownDataSourceException, SzException
     {
         return this.env.execute(() -> {
-            DeleteRecordRequest request 
-                = DeleteRecordRequest.newBuilder()
-                    .setDataSourceCode(recordKey.dataSourceCode())
-                    .setRecordId(recordKey.recordId())
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+            DeleteRecordRequest request = DeleteRecordRequest.newBuilder()
+                .setDataSourceCode(recordKey.dataSourceCode())
+                .setRecordId(recordKey.recordId())
+                .setFlags(SzFlag.toLong(flags))
+                .build();
+
             DeleteRecordResponse response
                 = this.getBlockingStub().deleteRecord(request);
 
@@ -505,15 +498,16 @@ public class SzGrpcEngine implements SzEngine
      */
     @Override
     public String reevaluateRecord(SzRecordKey recordKey, Set<SzFlag> flags)
-            throws SzUnknownDataSourceException, SzException 
+        throws SzUnknownDataSourceException, SzException
     {
         return this.env.execute(() -> {
-            ReevaluateRecordRequest request 
-                = ReevaluateRecordRequest.newBuilder()
-                    .setDataSourceCode(recordKey.dataSourceCode())
-                    .setRecordId(recordKey.recordId())
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+            ReevaluateRecordRequest request = ReevaluateRecordRequest
+                .newBuilder()
+                .setDataSourceCode(recordKey.dataSourceCode())
+                .setRecordId(recordKey.recordId())
+                .setFlags(SzFlag.toLong(flags))
+                .build();
+
             ReevaluateRecordResponse response
                 = this.getBlockingStub().reevaluateRecord(request);
 
@@ -530,14 +524,15 @@ public class SzGrpcEngine implements SzEngine
      */
     @Override
     public String reevaluateEntity(long entityId, Set<SzFlag> flags)
-            throws SzException 
+        throws SzException
     {
         return this.env.execute(() -> {
-            ReevaluateEntityRequest request 
+            ReevaluateEntityRequest request
                 = ReevaluateEntityRequest.newBuilder()
-                    .setEntityId(entityId)
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+                                         .setEntityId(entityId)
+                                         .setFlags(SzFlag.toLong(flags))
+                                         .build();
+
             ReevaluateEntityResponse response
                 = this.getBlockingStub().reevaluateEntity(request);
 
@@ -553,23 +548,23 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public String searchByAttributes(String         attributes, 
+    public String searchByAttributes(String         attributes,
                                      String         searchProfile,
-                                     Set<SzFlag>    flags) 
-            throws SzException 
+                                     Set<SzFlag>    flags)
+        throws SzException
     {
         return this.env.execute(() -> {
             SearchByAttributesRequest.Builder builder
                 = SearchByAttributesRequest.newBuilder()
-                    .setAttributes(attributes)
-                    .setFlags(SzFlag.toLong(flags));
+                                           .setAttributes(attributes)
+                                           .setFlags(SzFlag.toLong(flags));
 
             if (searchProfile != null) {
                 builder.setSearchProfile(searchProfile);
             }
 
             SearchByAttributesRequest request = builder.build();
-            
+
             SearchByAttributesResponse response
                 = this.getBlockingStub().searchByAttributes(request);
 
@@ -584,25 +579,25 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public String whySearch(String      attributes, 
+    public String whySearch(String      attributes,
                             long        entityId,
                             String      searchProfile,
                             Set<SzFlag> flags)
-            throws SzNotFoundException, SzException 
+        throws SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
             WhySearchRequest.Builder builder
                 = WhySearchRequest.newBuilder()
-                    .setAttributes(attributes)
-                    .setEntityId(entityId)
-                    .setFlags(SzFlag.toLong(flags));
-            
+                                  .setAttributes(attributes)
+                                  .setEntityId(entityId)
+                                  .setFlags(SzFlag.toLong(flags));
+
             if (searchProfile != null) {
                 builder.setSearchProfile(searchProfile);
             }
 
             WhySearchRequest request = builder.build();
-            
+
             WhySearchResponse response
                 = this.getBlockingStub().whySearch(request);
 
@@ -618,17 +613,18 @@ public class SzGrpcEngine implements SzEngine
      */
     @Override
     public String getEntity(long entityId, Set<SzFlag> flags)
-            throws SzNotFoundException, SzException 
+        throws SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
             GetEntityByEntityIdRequest request
                 = GetEntityByEntityIdRequest.newBuilder()
-                    .setEntityId(entityId)
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+                                            .setEntityId(entityId)
+                                            .setFlags(SzFlag.toLong(flags))
+                                            .build();
+
             GetEntityByEntityIdResponse response
                 = this.getBlockingStub().getEntityByEntityId(request);
-            
+
             return response.getResult();
         });
     }
@@ -642,19 +638,19 @@ public class SzGrpcEngine implements SzEngine
     @Override
     public String getEntity(SzRecordKey recordKey,
                              Set<SzFlag> flags)
-        throws SzUnknownDataSourceException,
-               SzNotFoundException, SzException
+        throws SzUnknownDataSourceException, SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
-            GetEntityByRecordIdRequest request
-                = GetEntityByRecordIdRequest.newBuilder()
-                    .setDataSourceCode(recordKey.dataSourceCode())
-                    .setRecordId(recordKey.recordId())
-                    .setFlags(SzFlag.toLong(flags)).build();
+            GetEntityByRecordIdRequest request = GetEntityByRecordIdRequest
+                .newBuilder()
+                .setDataSourceCode(recordKey.dataSourceCode())
+                .setRecordId(recordKey.recordId())
+                .setFlags(SzFlag.toLong(flags))
+                .build();
 
             GetEntityByRecordIdResponse response
                 = this.getBlockingStub().getEntityByRecordId(request);
-            
+
             return response.getResult();
         });
     }
@@ -667,18 +663,19 @@ public class SzGrpcEngine implements SzEngine
      */
     @Override
     public String findInterestingEntities(long entityId, Set<SzFlag> flags)
-            throws SzNotFoundException, SzException 
+        throws SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
             FindInterestingEntitiesByEntityIdRequest request
                 = FindInterestingEntitiesByEntityIdRequest.newBuilder()
                     .setEntityId(entityId)
-                    .setFlags(SzFlag.toLong(flags)).build();
+                    .setFlags(SzFlag.toLong(flags))
+                    .build();
 
             FindInterestingEntitiesByEntityIdResponse response
                 = this.getBlockingStub()
-                    .findInterestingEntitiesByEntityId(request);
-            
+                      .findInterestingEntitiesByEntityId(request);
+
             return response.getResult();
         });
     }
@@ -692,20 +689,20 @@ public class SzGrpcEngine implements SzEngine
     @Override
     public String findInterestingEntities(
         SzRecordKey recordKey, Set<SzFlag> flags)
-        throws SzUnknownDataSourceException,
-               SzNotFoundException, SzException
+        throws SzUnknownDataSourceException, SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
             FindInterestingEntitiesByRecordIdRequest request
                 = FindInterestingEntitiesByRecordIdRequest.newBuilder()
                     .setDataSourceCode(recordKey.dataSourceCode())
                     .setRecordId(recordKey.recordId())
-                    .setFlags(SzFlag.toLong(flags)).build();
+                    .setFlags(SzFlag.toLong(flags))
+                    .build();
 
             FindInterestingEntitiesByRecordIdResponse response
                 = this.getBlockingStub()
-                    .findInterestingEntitiesByRecordId(request);
-            
+                      .findInterestingEntitiesByRecordId(request);
+
             return response.getResult();
         });
     }
@@ -723,15 +720,15 @@ public class SzGrpcEngine implements SzEngine
                            SzEntityIds  avoidEntityIds,
                            Set<String>  requiredDataSources,
                            Set<SzFlag>  flags)
-        throws SzNotFoundException, SzUnknownDataSourceException, SzException 
+        throws SzNotFoundException, SzUnknownDataSourceException, SzException
     {
         return this.env.execute(() -> {
             FindPathByEntityIdRequest.Builder builder
                 = FindPathByEntityIdRequest.newBuilder()
-                    .setStartEntityId(startEntityId)
-                    .setEndEntityId(endEntityId)
-                    .setMaxDegrees(maxDegrees)
-                    .setFlags(SzFlag.toLong(flags));
+                                           .setStartEntityId(startEntityId)
+                                           .setEndEntityId(endEntityId)
+                                           .setMaxDegrees(maxDegrees)
+                                           .setFlags(SzFlag.toLong(flags));
             if (avoidEntityIds != null) {
                 builder.setAvoidEntityIds(encodeEntityIds(avoidEntityIds));
             }
@@ -743,7 +740,7 @@ public class SzGrpcEngine implements SzEngine
 
             FindPathByEntityIdResponse response
                 = this.getBlockingStub().findPathByEntityId(request);
-            
+
             return response.getResult();
         });
     }
@@ -755,17 +752,16 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public String findPath(SzRecordKey  startRecordKey, 
+    public String findPath(SzRecordKey  startRecordKey,
                            SzRecordKey  endRecordKey,
                            int          maxDegrees,
                            SzRecordKeys avoidRecordKeys,
                            Set<String>  requiredDataSources,
                            Set<SzFlag>  flags)
-        throws SzNotFoundException,
-               SzUnknownDataSourceException, SzException
+        throws SzNotFoundException, SzUnknownDataSourceException, SzException
     {
         return this.env.execute(() -> {
-            FindPathByRecordIdRequest.Builder builder 
+            FindPathByRecordIdRequest.Builder builder
                 = FindPathByRecordIdRequest.newBuilder()
                     .setStartDataSourceCode(startRecordKey.dataSourceCode())
                     .setStartRecordId(startRecordKey.recordId())
@@ -775,8 +771,7 @@ public class SzGrpcEngine implements SzEngine
                     .setFlags(SzFlag.toLong(flags));
 
             if (avoidRecordKeys != null) {
-                builder.setAvoidRecordKeys(
-                    encodeRecordKeys(avoidRecordKeys));
+                builder.setAvoidRecordKeys(encodeRecordKeys(avoidRecordKeys));
             }
             if (requiredDataSources != null) {
                 builder.setRequiredDataSources(
@@ -785,7 +780,7 @@ public class SzGrpcEngine implements SzEngine
             FindPathByRecordIdRequest request = builder.build();
             FindPathByRecordIdResponse response
                 = this.getBlockingStub().findPathByRecordId(request);
-            
+
             return response.getResult();
         });
     }
@@ -797,25 +792,26 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public String findNetwork(SzEntityIds   entityIds, 
+    public String findNetwork(SzEntityIds   entityIds,
                               int           maxDegrees,
                               int           buildOutDegrees,
                               int           buildOutMaxEntities,
                               Set<SzFlag>   flags)
-            throws SzNotFoundException, SzException 
+        throws SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
-            FindNetworkByEntityIdRequest request
-                = FindNetworkByEntityIdRequest.newBuilder()
-                    .setEntityIds(encodeEntityIds(entityIds))
-                    .setMaxDegrees(maxDegrees)
-                    .setBuildOutDegrees(buildOutDegrees)
-                    .setBuildOutMaxEntities(buildOutMaxEntities)
-                    .setFlags(SzFlag.toLong(flags)).build();
+            FindNetworkByEntityIdRequest request = FindNetworkByEntityIdRequest
+                .newBuilder()
+                .setEntityIds(encodeEntityIds(entityIds))
+                .setMaxDegrees(maxDegrees)
+                .setBuildOutDegrees(buildOutDegrees)
+                .setBuildOutMaxEntities(buildOutMaxEntities)
+                .setFlags(SzFlag.toLong(flags))
+                .build();
 
             FindNetworkByEntityIdResponse response
                 = this.getBlockingStub().findNetworkByEntityId(request);
-            
+
             return response.getResult();
         });
     }
@@ -827,25 +823,26 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public String findNetwork(SzRecordKeys  recordKeys, 
+    public String findNetwork(SzRecordKeys  recordKeys,
                               int           maxDegrees,
                               int           buildOutDegrees,
                               int           buildOutMaxEntities,
-                              Set<SzFlag>   flags) 
-        throws SzUnknownDataSourceException, SzNotFoundException, SzException 
+                              Set<SzFlag>   flags)
+        throws SzUnknownDataSourceException, SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
-            FindNetworkByRecordIdRequest request
-                = FindNetworkByRecordIdRequest.newBuilder()
-                    .setRecordKeys(encodeRecordKeys(recordKeys))
-                    .setMaxDegrees(maxDegrees)
-                    .setBuildOutDegrees(buildOutDegrees)
-                    .setBuildOutMaxEntities(buildOutMaxEntities)
-                    .setFlags(SzFlag.toLong(flags)).build();
+            FindNetworkByRecordIdRequest request = FindNetworkByRecordIdRequest
+                .newBuilder()
+                .setRecordKeys(encodeRecordKeys(recordKeys))
+                .setMaxDegrees(maxDegrees)
+                .setBuildOutDegrees(buildOutDegrees)
+                .setBuildOutMaxEntities(buildOutMaxEntities)
+                .setFlags(SzFlag.toLong(flags))
+                .build();
 
             FindNetworkByRecordIdResponse response
                 = this.getBlockingStub().findNetworkByRecordId(request);
-            
+
             return response.getResult();
         });
     }
@@ -858,15 +855,16 @@ public class SzGrpcEngine implements SzEngine
      */
     @Override
     public String whyRecordInEntity(SzRecordKey recordKey, Set<SzFlag> flags)
-        throws SzUnknownDataSourceException, SzNotFoundException, SzException 
+        throws SzUnknownDataSourceException, SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
-            WhyRecordInEntityRequest request 
-                = WhyRecordInEntityRequest.newBuilder()
-                    .setDataSourceCode(recordKey.dataSourceCode())
-                    .setRecordId(recordKey.recordId())
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+            WhyRecordInEntityRequest request = WhyRecordInEntityRequest
+                .newBuilder()
+                .setDataSourceCode(recordKey.dataSourceCode())
+                .setRecordId(recordKey.recordId())
+                .setFlags(SzFlag.toLong(flags))
+                .build();
+
             WhyRecordInEntityResponse response
                 = this.getBlockingStub().whyRecordInEntity(request);
 
@@ -881,21 +879,20 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public String whyRecords(SzRecordKey recordKey1, 
-                             SzRecordKey recordKey2, 
+    public String whyRecords(SzRecordKey recordKey1,
+                             SzRecordKey recordKey2,
                              Set<SzFlag> flags)
-        throws SzUnknownDataSourceException,
-               SzNotFoundException, SzException
+        throws SzUnknownDataSourceException, SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
-            WhyRecordsRequest request 
-                = WhyRecordsRequest.newBuilder()
-                    .setDataSourceCode1(recordKey1.dataSourceCode())
-                    .setRecordId1(recordKey1.recordId())
-                    .setDataSourceCode2(recordKey2.dataSourceCode())
-                    .setRecordId2(recordKey2.recordId())
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+            WhyRecordsRequest request = WhyRecordsRequest.newBuilder()
+                .setDataSourceCode1(recordKey1.dataSourceCode())
+                .setRecordId1(recordKey1.recordId())
+                .setDataSourceCode2(recordKey2.dataSourceCode())
+                .setRecordId2(recordKey2.recordId())
+                .setFlags(SzFlag.toLong(flags))
+                .build();
+
             WhyRecordsResponse response
                 = this.getBlockingStub().whyRecords(request);
 
@@ -911,15 +908,16 @@ public class SzGrpcEngine implements SzEngine
      */
     @Override
     public String whyEntities(long entityId1, long entityId2, Set<SzFlag> flags)
-            throws SzNotFoundException, SzException 
+        throws SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
-            WhyEntitiesRequest request 
+            WhyEntitiesRequest request
                 = WhyEntitiesRequest.newBuilder()
-                    .setEntityId1(entityId1)
-                    .setEntityId2(entityId2)
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+                                    .setEntityId1(entityId1)
+                                    .setEntityId2(entityId2)
+                                    .setFlags(SzFlag.toLong(flags))
+                                    .build();
+
             WhyEntitiesResponse response
                 = this.getBlockingStub().whyEntities(request);
 
@@ -934,18 +932,19 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public String howEntity(long entityId, Set<SzFlag> flags) 
-        throws SzNotFoundException, SzException 
+    public String howEntity(long entityId, Set<SzFlag> flags)
+        throws SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
             HowEntityByEntityIdRequest request
                 = HowEntityByEntityIdRequest.newBuilder()
-                    .setEntityId(entityId)
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+                                            .setEntityId(entityId)
+                                            .setFlags(SzFlag.toLong(flags))
+                                            .build();
+
             HowEntityByEntityIdResponse response
                 = this.getBlockingStub().howEntityByEntityId(request);
-            
+
             return response.getResult();
         });
     }
@@ -965,11 +964,12 @@ public class SzGrpcEngine implements SzEngine
             GetVirtualEntityByRecordIdRequest request
                 = GetVirtualEntityByRecordIdRequest.newBuilder()
                     .setRecordKeys(encodeRecordKeys(recordKeys))
-                    .setFlags(SzFlag.toLong(flags)).build();
+                    .setFlags(SzFlag.toLong(flags))
+                    .build();
 
             GetVirtualEntityByRecordIdResponse response
                 = this.getBlockingStub().getVirtualEntityByRecordId(request);
-            
+
             return response.getResult();
         });
     }
@@ -983,19 +983,18 @@ public class SzGrpcEngine implements SzEngine
     @Override
     public String getRecord(SzRecordKey recordKey,
                              Set<SzFlag> flags)
-        throws SzUnknownDataSourceException,
-               SzNotFoundException, SzException
+        throws SzUnknownDataSourceException, SzNotFoundException, SzException
     {
         return this.env.execute(() -> {
-            GetRecordRequest request
-                = GetRecordRequest.newBuilder()
-                    .setDataSourceCode(recordKey.dataSourceCode())
-                    .setRecordId(recordKey.recordId())
-                    .setFlags(SzFlag.toLong(flags)).build();
+            GetRecordRequest request = GetRecordRequest.newBuilder()
+                .setDataSourceCode(recordKey.dataSourceCode())
+                .setRecordId(recordKey.recordId())
+                .setFlags(SzFlag.toLong(flags))
+                .build();
 
             GetRecordResponse response
                 = this.getBlockingStub().getRecord(request);
-            
+
             return response.getResult();
         });
     }
@@ -1014,14 +1013,15 @@ public class SzGrpcEngine implements SzEngine
         return this.env.execute(() -> {
             StreamExportJsonEntityReportRequest request
                 = StreamExportJsonEntityReportRequest.newBuilder()
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+                    .setFlags(SzFlag.toLong(flags))
+                    .build();
+
             Iterator<StreamExportJsonEntityReportResponse> responseIter
                 = this.getBlockingStub().streamExportJsonEntityReport(request);
 
             JsonExportIterator exportIter
                 = new JsonExportIterator(responseIter);
-            
+
             long exportHandle = 0L;
             synchronized (this.exportReportMaps) {
                 exportHandle = this.getNextExportHandle();
@@ -1040,20 +1040,21 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public long exportCsvEntityReport(String csvColumnList, Set<SzFlag> flags) 
-        throws SzException 
+    public long exportCsvEntityReport(String csvColumnList, Set<SzFlag> flags)
+        throws SzException
     {
         return this.env.execute(() -> {
             StreamExportCsvEntityReportRequest request
                 = StreamExportCsvEntityReportRequest.newBuilder()
                     .setCsvColumnList(csvColumnList)
-                    .setFlags(SzFlag.toLong(flags)).build();
-            
+                    .setFlags(SzFlag.toLong(flags))
+                    .build();
+
             Iterator<StreamExportCsvEntityReportResponse> responseIter
                 = this.getBlockingStub().streamExportCsvEntityReport(request);
 
             CsvExportIterator exportIter = new CsvExportIterator(responseIter);
-            
+
             long exportHandle = 0L;
             synchronized (this.exportReportMaps) {
                 exportHandle = this.getNextExportHandle();
@@ -1084,16 +1085,15 @@ public class SzGrpcEngine implements SzEngine
             // check if not found
             if (exportIter == null) {
                 throw new SzException(
-                    INVALID_EXPORT_HANDLE_CODE, 
+                    INVALID_EXPORT_HANDLE_CODE,
                     INVALID_EXPORT_HANDLE_MESSAGE.replace(
-                        "{0}", String.valueOf(exportHandle)));
+                        "{0}",
+                        String.valueOf(exportHandle)));
             }
 
             // check if none remaining
-            if (!exportIter.hasNext()) {
-                return null;
-            }
-            
+            if (!exportIter.hasNext()) return null;
+
             // get the next line
             return exportIter.next();
         });
@@ -1117,9 +1117,10 @@ public class SzGrpcEngine implements SzEngine
             }
             if (exportIter == null) {
                 throw new SzException(
-                    INVALID_EXPORT_HANDLE_CODE, 
+                    INVALID_EXPORT_HANDLE_CODE,
                     INVALID_EXPORT_HANDLE_MESSAGE.replace(
-                        "{0}", String.valueOf(exportHandle)));
+                        "{0}",
+                        String.valueOf(exportHandle)));
             }
             return null;
         });
@@ -1133,17 +1134,18 @@ public class SzGrpcEngine implements SzEngine
      */
     @Override
     public String processRedoRecord(String redoRecord, Set<SzFlag> flags)
-        throws SzException 
+        throws SzException
     {
         return this.env.execute(() -> {
             ProcessRedoRecordRequest request
                 = ProcessRedoRecordRequest.newBuilder()
-                    .setRedoRecord(redoRecord)
-                    .setFlags(SzFlag.toLong(flags)).build();
+                                          .setRedoRecord(redoRecord)
+                                          .setFlags(SzFlag.toLong(flags))
+                                          .build();
 
             ProcessRedoRecordResponse response
                 = this.getBlockingStub().processRedoRecord(request);
-            
+
             String result = response.getResult();
             return (result.length() == 0) ? null : result;
         });
@@ -1156,15 +1158,16 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public String getRedoRecord() throws SzException 
+    public String getRedoRecord()
+        throws SzException
     {
         return this.env.execute(() -> {
-            GetRedoRecordRequest request 
+            GetRedoRecordRequest request
                 = GetRedoRecordRequest.newBuilder().build();
-            
+
             GetRedoRecordResponse response
                 = this.getBlockingStub().getRedoRecord(request);
-            
+
             String result = response.getResult();
             return (result.length() == 0) ? null : result;
         });
@@ -1177,15 +1180,16 @@ public class SzGrpcEngine implements SzEngine
      * {@inheritDoc}
      */
     @Override
-    public long countRedoRecords() throws SzException 
+    public long countRedoRecords()
+        throws SzException
     {
         return this.env.execute(() -> {
-            CountRedoRecordsRequest request 
+            CountRedoRecordsRequest request
                 = CountRedoRecordsRequest.newBuilder().build();
-            
+
             CountRedoRecordsResponse response
                 = this.getBlockingStub().countRedoRecords(request);
-            
+
             return response.getResult();
         });
     }

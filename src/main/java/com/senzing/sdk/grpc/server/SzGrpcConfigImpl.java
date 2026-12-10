@@ -1,13 +1,10 @@
 package com.senzing.sdk.grpc.server;
 
 import java.util.Objects;
-
 import com.senzing.sdk.SzConfig;
 import com.senzing.sdk.SzConfigManager;
 import com.senzing.sdk.SzEnvironment;
-
 import io.grpc.stub.StreamObserver;
-
 import static com.senzing.sdk.grpc.proto.SzConfigGrpc.*;
 import static com.senzing.sdk.grpc.proto.SzConfigProto.*;
 import static com.senzing.sdk.grpc.server.SzGrpcServices.*;
@@ -52,14 +49,14 @@ public class SzGrpcConfigImpl extends SzConfigImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzConfig#getDataSourceRegistry()} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
     @Override
     public void getDataSourceRegistry(
             GetDataSourceRegistryRequest                    request,
-            StreamObserver<GetDataSourceRegistryResponse>   responseObserver) 
+            StreamObserver<GetDataSourceRegistryResponse>   responseObserver)
     {
         try {
             String configDef = request.getConfigDefinition();
@@ -73,11 +70,11 @@ public class SzGrpcConfigImpl extends SzConfigImplBase
 
             GetDataSourceRegistryResponse response
                 = GetDataSourceRegistryResponse.newBuilder()
-                    .setResult(result).build();
-            
+                                               .setResult(result)
+                                               .build();
+
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
@@ -87,18 +84,18 @@ public class SzGrpcConfigImpl extends SzConfigImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzConfig#registerDataSource(String)} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
     @Override
     public void registerDataSource(
             RegisterDataSourceRequest                   request,
-            StreamObserver<RegisterDataSourceResponse>  responseObserver) 
+            StreamObserver<RegisterDataSourceResponse>  responseObserver)
     {
         try {
-            String configDef    = request.getConfigDefinition();
-            String dataSource   = request.getDataSourceCode();
+            String configDef = request.getConfigDefinition();
+            String dataSource = request.getDataSourceCode();
 
             SzConfigManager configMgr
                 = this.getEnvironment().getConfigManager();
@@ -111,12 +108,12 @@ public class SzGrpcConfigImpl extends SzConfigImplBase
 
             RegisterDataSourceResponse response
                 = RegisterDataSourceResponse.newBuilder()
-                    .setConfigDefinition(configDef)
-                    .setResult(result).build();
-            
+                                            .setConfigDefinition(configDef)
+                                            .setResult(result)
+                                            .build();
+
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-            
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
@@ -126,18 +123,18 @@ public class SzGrpcConfigImpl extends SzConfigImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzConfig#unregisterDataSource(String)} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
     @Override
     public void unregisterDataSource(
             UnregisterDataSourceRequest                     request,
-            StreamObserver<UnregisterDataSourceResponse>    responseObserver) 
+            StreamObserver<UnregisterDataSourceResponse>    responseObserver)
     {
         try {
-            String configDef    = request.getConfigDefinition();
-            String dataSource   = request.getDataSourceCode();
+            String configDef = request.getConfigDefinition();
+            String dataSource = request.getDataSourceCode();
 
             SzConfigManager configMgr
                 = this.getEnvironment().getConfigManager();
@@ -150,11 +147,11 @@ public class SzGrpcConfigImpl extends SzConfigImplBase
 
             UnregisterDataSourceResponse response
                 = UnregisterDataSourceResponse.newBuilder()
-                    .setConfigDefinition(configDef).build();
-            
+                                              .setConfigDefinition(configDef)
+                                              .build();
+
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-            
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
@@ -164,17 +161,17 @@ public class SzGrpcConfigImpl extends SzConfigImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzConfigManager#createConfig(String)} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
     @Override
     public void verifyConfig(
-        VerifyConfigRequest                     request, 
-        StreamObserver<VerifyConfigResponse>    responseObserver) 
+        VerifyConfigRequest                     request,
+        StreamObserver<VerifyConfigResponse>    responseObserver)
     {
         try {
-            String configDef    = request.getConfigDefinition();
+            String configDef = request.getConfigDefinition();
 
             SzConfigManager configMgr
                 = this.getEnvironment().getConfigManager();
@@ -182,15 +179,12 @@ public class SzGrpcConfigImpl extends SzConfigImplBase
             configMgr.createConfig(configDef);
 
             VerifyConfigResponse response
-                = VerifyConfigResponse.newBuilder()
-                    .setResult(true).build();
+                = VerifyConfigResponse.newBuilder().setResult(true).build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-            
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
     }
-    
 }
