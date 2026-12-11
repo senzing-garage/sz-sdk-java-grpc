@@ -46,6 +46,7 @@
     "EFEATS",
     "EFUNC",
     "elete",
+    "emeraldwalk",
     "Epoll",
     "ERFRAG",
     "ERRULE",
@@ -89,6 +90,7 @@
     "Retryable",
     "rootfs",
     "RTYPE",
+    "runonsave",
     "SCORESET",
     "SENZ",
     "Senzing",
@@ -121,7 +123,6 @@
     "CHANGELOG.md",
     "Makefile",
     "pom.xml",
-    "checkstyle.xml",
-    "java-formatter.xml"
+    ".java-coding-standards/**"
   ]
 }

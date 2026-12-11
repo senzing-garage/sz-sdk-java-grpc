@@ -18,12 +18,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
-
 import javax.json.Json;
 import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.protobuf.GeneratedMessage;
 import com.google.protobuf.Descriptors.Descriptor;
@@ -57,7 +55,6 @@ import com.senzing.sdk.core.SzCoreUtilities;
 import com.senzing.util.JsonUtilities;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
-
 import static com.senzing.reflect.ReflectionUtilities.restrictedProxy;
 import static com.senzing.sdk.grpc.SzGrpcEnvironment.*;
 import static com.senzing.util.JsonUtilities.toJsonText;
@@ -94,12 +91,12 @@ import static com.senzing.util.LoggingUtilities.*;
  */
 public class SzGrpcServices
 {
-
     /**
      * A constant for the {@link SzEnvironment#destroy()} method.
      */
     private static final Method DESTROY_METHOD;
-    static {
+    static
+    {
         Method method = null;
         try {
             method = SzEnvironment.class.getMethod("destroy");
@@ -114,7 +111,8 @@ public class SzGrpcServices
      */
     private static final Map<Class<?>, Status> STATUS_MAP;
 
-    static {
+    static
+    {
         Map<Class<?>, Status> map = new LinkedHashMap<>();
         map.put(UnsupportedOperationException.class, Status.UNIMPLEMENTED);
         map.put(NullPointerException.class, Status.INTERNAL);
@@ -146,22 +144,21 @@ public class SzGrpcServices
      * The {@link DateTimeFormatter} to use for parsing the license expiration
      * date.
      */
-    static final DateTimeFormatter DATE_FORMAT
-        = new DateTimeFormatterBuilder()
-            .appendPattern("yyyy-MM-dd")
-            .optionalStart()
-            .appendPattern("'T'HH:mm:ss")
-            .optionalStart()
-            .appendPattern(".SSS")
-            .optionalEnd()
-            .optionalStart()
-            .appendLiteral('Z')
-            .optionalEnd()
-            .optionalEnd()
-            .parseDefaulting(ChronoField.HOUR_OF_DAY, 0)
-            .parseDefaulting(ChronoField.MINUTE_OF_HOUR, 0)
-            .parseDefaulting(ChronoField.SECOND_OF_MINUTE, 0)
-            .toFormatter(Locale.UK);
+    static final DateTimeFormatter DATE_FORMAT = new DateTimeFormatterBuilder()
+        .appendPattern("yyyy-MM-dd")
+        .optionalStart()
+        .appendPattern("'T'HH:mm:ss")
+        .optionalStart()
+        .appendPattern(".SSS")
+        .optionalEnd()
+        .optionalStart()
+        .appendLiteral('Z')
+        .optionalEnd()
+        .optionalEnd()
+        .parseDefaulting(ChronoField.HOUR_OF_DAY, 0)
+        .parseDefaulting(ChronoField.MINUTE_OF_HOUR, 0)
+        .parseDefaulting(ChronoField.SECOND_OF_MINUTE, 0)
+        .toFormatter(Locale.UK);
 
     /**
      * The proxied {@link SzEnvironment} to prevent calling of
@@ -170,8 +167,8 @@ public class SzGrpcServices
     private SzEnvironment proxyEnvironment = null;
 
     /**
-     * The built {@link GrpcService} containing all Senzing
-     * service implementations.
+     * The built {@link GrpcService}
+     * containing all Senzing service implementations.
      */
     private GrpcService grpcService = null;
 
@@ -194,8 +191,8 @@ public class SzGrpcServices
     private ObjectMapper objectMapper = null;
 
     /**
-     * Tracks if {@link #configureServer(ServerBuilder,
-     * String)} has been called.
+     * Tracks if {@link
+     * #configureServer(ServerBuilder, String)} has been called.
      */
     private boolean configured = false;
 
@@ -224,9 +221,9 @@ public class SzGrpcServices
      * Constructs with the specified {@link SzEnvironment} and an info message
      * consumer for receiving INFO messages produced by the Senzing engine.
      *
-     * @param env               The {@link SzEnvironment} to use.
-     * @param infoMsgConsumer   The {@link Consumer} to receive INFO messages,
-     *                          or {@code null} if not needed.
+     * @param env The {@link SzEnvironment} to use.
+     * @param infoMsgConsumer The {@link Consumer} to receive INFO messages, or
+     *                        {@code null} if not needed.
      */
     public SzGrpcServices(SzEnvironment      env,
                           Consumer<String>   infoMsgConsumer)
@@ -238,12 +235,12 @@ public class SzGrpcServices
      * Constructs with the specified {@link SzEnvironment} and optional data
      * mart replication.
      *
-     * @param env               The {@link SzEnvironment} to use.
-     * @param dataMartUri       The resolved {@link ConnectionUri} for the data
-     *                          mart database, or {@code null} if data mart
-     *                          replication is not desired.
-     * @param processingRate    The {@link ProcessingRate} for data mart
-     *                          replication, or {@code null} for the default.
+     * @param env The {@link SzEnvironment} to use.
+     * @param dataMartUri The resolved {@link ConnectionUri} for the data mart
+     *                    database, or {@code null} if data
+     *                    mart replication is not desired.
+     * @param processingRate The {@link ProcessingRate} for data mart
+     *                       replication, or {@code null} for the default.
      */
     public SzGrpcServices(SzEnvironment    env,
                           ConnectionUri    dataMartUri,
@@ -258,14 +255,14 @@ public class SzGrpcServices
      * and an info message consumer are provided, both will receive INFO
      * messages.
      *
-     * @param env               The {@link SzEnvironment} to use.
-     * @param dataMartUri       The resolved {@link ConnectionUri} for the data
-     *                          mart database, or {@code null} if data mart
-     *                          replication is not desired.
-     * @param processingRate    The {@link ProcessingRate} for data mart
-     *                          replication, or {@code null} for the default.
-     * @param infoMsgConsumer   An additional {@link Consumer} to receive INFO
-     *                          messages, or {@code null} if not needed.
+     * @param env The {@link SzEnvironment} to use.
+     * @param dataMartUri The resolved {@link ConnectionUri} for the data mart
+     *                    database, or {@code null} if data
+     *                    mart replication is not desired.
+     * @param processingRate The {@link ProcessingRate} for data mart
+     *                       replication, or {@code null} for the default.
+     * @param infoMsgConsumer An additional {@link Consumer} to receive INFO
+     *                        messages, or {@code null} if not needed.
      */
     protected SzGrpcServices(SzEnvironment      env,
                              ConnectionUri      dataMartUri,
@@ -276,8 +273,7 @@ public class SzGrpcServices
 
         // proxy the environment to prevent destroy() calls
         this.proxyEnvironment
-            = (SzEnvironment) restrictedProxy(
-                env, DESTROY_METHOD);
+            = (SzEnvironment) restrictedProxy(env, DESTROY_METHOD);
 
         // build the replicator if data mart is configured
         Consumer<String> dataMartConsumer = null;
@@ -289,24 +285,19 @@ public class SzGrpcServices
 
             try {
                 this.replicator = new SzReplicator(this.proxyEnvironment,
-                        replicatorOptions,
-                        false);
-
+                                                   replicatorOptions, false);
             } catch (RuntimeException e) {
-                logError(e,
-                    "Failed to initialize replicator"
-                    + " with URI: "
+                logError(
+                    e,
+                    "Failed to initialize replicator" + " with URI: "
                     + dataMartUri);
                 throw e;
-
             } catch (Exception e) {
-                logError(e,
-                    "Failed to initialize replicator"
-                    + " with URI: "
+                logError(
+                    e,
+                    "Failed to initialize replicator" + " with URI: "
                     + dataMartUri);
-                throw new RuntimeException(
-                    "Failed to initialize data mart",
-                    e);
+                throw new RuntimeException("Failed to initialize data mart", e);
             }
 
             SQLConsumer.MessageQueue queue
@@ -323,18 +314,19 @@ public class SzGrpcServices
         }
 
         // build the composite info message consumer
-        this.infoMsgConsumer = chainConsumers(dataMartConsumer,
-                                              infoMsgConsumer);
+        this.infoMsgConsumer
+            = chainConsumers(dataMartConsumer, infoMsgConsumer);
 
         // build the gRPC service with all Senzing service implementations
-        this.grpcService = GrpcService.builder()
-                .useBlockingTaskExecutor(true)
-                .addService(new SzGrpcProductImpl(this))
-                .addService(new SzGrpcConfigImpl(this))
-                .addService(new SzGrpcConfigManagerImpl(this))
-                .addService(new SzGrpcDiagnosticImpl(this))
-                .addService(new SzGrpcEngineImpl(this))
-                .build();
+        this.grpcService
+            = GrpcService.builder()
+                         .useBlockingTaskExecutor(true)
+                         .addService(new SzGrpcProductImpl(this))
+                         .addService(new SzGrpcConfigImpl(this))
+                         .addService(new SzGrpcConfigManagerImpl(this))
+                         .addService(new SzGrpcDiagnosticImpl(this))
+                         .addService(new SzGrpcEngineImpl(this))
+                         .build();
     }
 
     /**
@@ -396,21 +388,18 @@ public class SzGrpcServices
                 = this.replicator.getReplicationProvider();
 
             DataMartReportsServices dataMartReports
-                = new DataMartReportsServices(
-                    this.proxyEnvironment,
-                    provider.getConnectionProvider());
+                = new DataMartReportsServices(this.proxyEnvironment,
+                                              provider.getConnectionProvider());
 
             this.objectMapper = new ObjectMapper();
 
-            AnnotatedServiceBindingBuilder serviceBuilder
-                = builder.annotatedService()
-                    .pathPrefix(dataMartPathPrefix)
-                    .requestConverters(
-                        new JacksonRequestConverterFunction(
-                            this.objectMapper))
-                    .responseConverters(
-                        new JacksonResponseConverterFunction(
-                            this.objectMapper));
+            AnnotatedServiceBindingBuilder serviceBuilder = builder
+                .annotatedService()
+                .pathPrefix(dataMartPathPrefix)
+                .requestConverters(
+                    new JacksonRequestConverterFunction(this.objectMapper))
+                .responseConverters(
+                    new JacksonResponseConverterFunction(this.objectMapper));
 
             serviceBuilder.build(dataMartReports);
         }
@@ -435,12 +424,12 @@ public class SzGrpcServices
      * {@code null} if the data mart is not enabled.
      *
      * @return The {@link SzReplicationProvider} for this instance, or {@code
-     *             null} if data mart replication is not enabled.
+     *         null} if data mart replication is not enabled.
      */
     public SzReplicationProvider getReplicationProvider()
     {
-        return (this.replicator == null) ? null
-                : this.replicator.getReplicationProvider();
+        return (this.replicator == null)
+            ? null : this.replicator.getReplicationProvider();
     }
 
     /**
@@ -449,7 +438,7 @@ public class SzGrpcServices
      * data mart replication nor via an externally provided consumer).
      *
      * @return The {@link Consumer} for publishing INFO messages, or {@code
-     *             null} if none is configured.
+     *         null} if none is configured.
      */
     public Consumer<String> getInfoMessageConsumer()
     {
@@ -460,7 +449,7 @@ public class SzGrpcServices
      * Checks if this instance has been destroyed.
      *
      * @return {@code true} if this instance has been destroyed, otherwise
-     *                {@code false}.
+     *         {@code false}.
      */
     public synchronized boolean isDestroyed()
     {
@@ -485,11 +474,9 @@ public class SzGrpcServices
     {
         if (this.destroyed) {
             throw new IllegalStateException(
-                    "This instance has already been destroyed");
+                "This instance has already been destroyed");
         }
-        if (this.started) {
-            return;
-        }
+        if (this.started) return;
         this.started = true;
         if (this.replicator != null) {
             this.replicator.start();
@@ -497,9 +484,9 @@ public class SzGrpcServices
 
         // start license expiration monitoring thread
         Thread monitorThread = new Thread(() -> {
-            DateTimeFormatter formatter = DateTimeFormatter
-                .ofLocalizedDate(FormatStyle.LONG)
-                .withZone(ZoneId.systemDefault());
+            DateTimeFormatter formatter
+                = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+                                   .withZone(ZoneId.systemDefault());
 
             while (!this.isDestroyed()) {
                 try {
@@ -507,8 +494,8 @@ public class SzGrpcServices
                     String license = product.getLicense();
                     JsonObject jsonObject
                         = JsonUtilities.parseJsonObject(license);
-                    String dateText = JsonUtilities.getString(
-                        jsonObject, "expireDate");
+                    String dateText
+                        = JsonUtilities.getString(jsonObject, "expireDate");
                     LocalDateTime expireDateTime = (dateText == null)
                         ? null : LocalDateTime.parse(dateText, DATE_FORMAT);
 
@@ -519,16 +506,14 @@ public class SzGrpcServices
                             - System.currentTimeMillis();
 
                         if (diff < 0L) {
-                            logWarning(
-                                "WARNING: License expired -- was valid "
-                                + "through "
-                                + formatter.format(expiration) + ".");
-
+                            logWarning("WARNING: License expired -- was valid "
+                                       + "through "
+                                       + formatter.format(expiration) + ".");
                         } else if (diff < EXPIRATION_WARNING_MILLIS) {
                             logWarning(
                                 "WARNING: License expiring soon -- valid "
-                                + "through "
-                                + formatter.format(expiration) + ".");
+                                + "through " + formatter.format(expiration)
+                                + ".");
                         }
                     }
                     synchronized (this) {
@@ -539,14 +524,14 @@ public class SzGrpcServices
                 } catch (InterruptedException ignore) {
                     // do nothing
                 } catch (Exception failure) {
-                    logWarning(failure,
+                    logWarning(
+                        failure,
                         "License monitoring encountered an error; "
                         + "will retry");
                     try {
                         synchronized (this) {
                             if (!this.isDestroyed()) {
-                                this.wait(
-                                    Duration.ofMinutes(30).toMillis());
+                                this.wait(Duration.ofMinutes(30).toMillis());
                             }
                         }
                     } catch (InterruptedException ignore) {
@@ -566,9 +551,7 @@ public class SzGrpcServices
      */
     public synchronized void destroy()
     {
-        if (this.destroyed) {
-            return;
-        }
+        if (this.destroyed) return;
         try {
             if (this.replicator != null) {
                 this.replicator.shutdown();
@@ -588,7 +571,7 @@ public class SzGrpcServices
      * {@linkplain Throwable#addSuppressed(Throwable) suppressed} on
      * the first.
      *
-     * @param first  The first consumer, or {@code null}.
+     * @param first The first consumer, or {@code null}.
      * @param second The second consumer, or {@code null}.
      * @return A composite consumer, one of the inputs, or {@code null}.
      */
@@ -612,9 +595,7 @@ public class SzGrpcServices
                         firstFailure = e;
                     }
                 }
-                if (firstFailure != null) {
-                    throw firstFailure;
-                }
+                if (firstFailure != null) throw firstFailure;
             };
         } else if (first != null) {
             return first;
@@ -632,13 +613,9 @@ public class SzGrpcServices
      */
     protected static io.grpc.Status inferStatus(Throwable t)
     {
-        if (t == null) {
-            return Status.UNKNOWN;
-        }
+        if (t == null) return Status.UNKNOWN;
         for (Map.Entry<Class<?>, Status> entry : STATUS_MAP.entrySet()) {
-            if (entry.getKey().isInstance(t)) {
-                return entry.getValue();
-            }
+            if (entry.getKey().isInstance(t)) return entry.getValue();
         }
         return Status.UNKNOWN;
     }
@@ -651,8 +628,8 @@ public class SzGrpcServices
      *
      * @return The {@link StatusRuntimeException} that was created.
      */
-    protected static StatusRuntimeException
-        toStatusRuntimeException(Throwable t)
+    protected static StatusRuntimeException toStatusRuntimeException(
+            Throwable t)
     {
         return toStatusRuntimeException(inferStatus(t), t);
     }
@@ -665,13 +642,13 @@ public class SzGrpcServices
      *               {@link Status} should be inferred from the {@link
      *               Throwable}.
      *
-     * @param t      The {@link Throwable} instance to use as a basis.
+     * @param t The {@link Throwable} instance to use as a basis.
      *
      * @return The {@link StatusRuntimeException} that was created.
      */
-    protected static StatusRuntimeException
-        toStatusRuntimeException(Status    status,
-                                 Throwable t)
+    protected static StatusRuntimeException toStatusRuntimeException(
+            Status      status,
+            Throwable   t)
     {
         // check if the throwable is null
         if (t == null) {
@@ -691,8 +668,8 @@ public class SzGrpcServices
         if (t instanceof SzException) {
             SzException sze = (SzException) t;
 
-            String prefix = REASON_PREFIX + sze.getErrorCode()
-                    + REASON_SPLITTER;
+            String prefix
+                = REASON_PREFIX + sze.getErrorCode() + REASON_SPLITTER;
             String message = sze.getMessage();
 
             if (message.startsWith(prefix)) {
@@ -710,17 +687,17 @@ public class SzGrpcServices
             if (ste.getClassName().startsWith("com.senzing")) {
                 String className = ste.getClassName();
                 String methodName = ste.getMethodName();
-                if (methodName == null) {
-                    continue;
-                }
+                if (methodName == null) continue;
                 // skip the utility method for creating exceptions
                 if (className.equals(SzCoreUtilities.class.getName())
-                        && methodName.equals("createSzException")) {
+                    && methodName.equals("createSzException"))
+                {
                     continue;
                 }
                 // skip the core env method for handling return codes
                 if (className.equals(SzCoreEnvironment.class.getName())
-                        && methodName.equals("handleReturnCode")) {
+                    && methodName.equals("handleReturnCode"))
+                {
                     continue;
                 }
 
@@ -731,9 +708,8 @@ public class SzGrpcServices
         }
 
         // format the relevant frame
-        String function = (relevantFrame == null)
-                ? null
-                : formatStackFrame(relevantFrame);
+        String function
+            = (relevantFrame == null) ? null : formatStackFrame(relevantFrame);
 
         // get the stack trace list
         List<String> stackTrace = new ArrayList<>(stackFrames.length);
@@ -767,8 +743,8 @@ public class SzGrpcServices
 
         // create the exception
         return status.withDescription(jsonError)
-                .withCause(t)
-                .asRuntimeException();
+                     .withCause(t)
+                     .asRuntimeException();
     }
 
     /**
@@ -776,25 +752,23 @@ public class SzGrpcServices
      * the field value is absent then <code>null</code> is returned, otherwise
      * the field value is returned.
      *
-     * @param message   The {@link GeneratedMessage} from which the value is
-     *                  being extracted.
+     * @param message The {@link GeneratedMessage} from which the value is being
+     *                extracted.
      * @param fieldName The name of the field for which the value is being
      *                  extracted.
      * @return The value of the field or <code>null</code> if the value has not
-     *             been explicitly set.
+     *         been explicitly set.
      */
     public static String getString(GeneratedMessage message, String fieldName)
     {
         Descriptor descriptor = message.getDescriptorForType();
         FieldDescriptor fieldDesc = descriptor.findFieldByName(fieldName);
         if (fieldDesc == null) {
-            throw new IllegalArgumentException(
-                    "Field (" + fieldName + ") not recognized for type: "
-                            + message.getClass().getName());
+            throw new IllegalArgumentException("Field (" + fieldName
+                                               + ") not recognized for type: "
+                                               + message.getClass().getName());
         }
-        if (!message.hasField(fieldDesc)) {
-            return null;
-        }
+        if (!message.hasField(fieldDesc)) return null;
         Object result = message.getField(fieldDesc);
         return (result == null) ? null : result.toString();
     }

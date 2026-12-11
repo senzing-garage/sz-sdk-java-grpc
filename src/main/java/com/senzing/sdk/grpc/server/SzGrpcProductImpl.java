@@ -1,11 +1,9 @@
 package com.senzing.sdk.grpc.server;
 
 import java.util.Objects;
-
 import com.senzing.sdk.SzEnvironment;
 import com.senzing.sdk.SzProduct;
 import io.grpc.stub.StreamObserver;
-
 import static com.senzing.sdk.grpc.proto.SzProductGrpc.*;
 import static com.senzing.sdk.grpc.proto.SzProductProto.*;
 import static com.senzing.sdk.grpc.server.SzGrpcServices.*;
@@ -50,7 +48,7 @@ public class SzGrpcProductImpl extends SzProductImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzProduct#getLicense()} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
@@ -63,14 +61,13 @@ public class SzGrpcProductImpl extends SzProductImplBase
             SzProduct product = this.getEnvironment().getProduct();
 
             String result = product.getLicense();
-            
-            GetLicenseResponse response
-                = GetLicenseResponse.newBuilder()
-                    .setResult(result).build();
+
+            GetLicenseResponse response = GetLicenseResponse.newBuilder()
+                                                            .setResult(result)
+                                                            .build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
@@ -80,7 +77,7 @@ public class SzGrpcProductImpl extends SzProductImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzProduct#getVersion()} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
@@ -93,17 +90,15 @@ public class SzGrpcProductImpl extends SzProductImplBase
             SzProduct product = this.getEnvironment().getProduct();
 
             String result = product.getVersion();
-            
-            GetVersionResponse response
-                = GetVersionResponse.newBuilder()
-                    .setResult(result).build();
+
+            GetVersionResponse response = GetVersionResponse.newBuilder()
+                                                            .setResult(result)
+                                                            .build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
     }
-
 }

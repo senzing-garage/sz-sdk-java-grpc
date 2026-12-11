@@ -1,12 +1,9 @@
 package com.senzing.sdk.grpc.server;
 
 import java.util.Objects;
-
 import com.senzing.sdk.SzDiagnostic;
 import com.senzing.sdk.SzEnvironment;
-
 import io.grpc.stub.StreamObserver;
-
 import static com.senzing.sdk.grpc.proto.SzDiagnosticGrpc.*;
 import static com.senzing.sdk.grpc.proto.SzDiagnosticProto.*;
 import static com.senzing.sdk.grpc.server.SzGrpcServices.*;
@@ -51,7 +48,7 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzDiagnostic#checkRepositoryPerformance(int)} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
@@ -63,18 +60,18 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
     {
         try {
             int secondsToRun = request.getSecondsToRun();
-        
+
             SzDiagnostic diagnostic = this.getEnvironment().getDiagnostic();
 
             String result = diagnostic.checkRepositoryPerformance(secondsToRun);
 
             CheckRepositoryPerformanceResponse response
                 = CheckRepositoryPerformanceResponse.newBuilder()
-                    .setResult(result).build();
+                                                    .setResult(result)
+                                                    .build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
@@ -84,29 +81,28 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzDiagnostic#getFeature(long)} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
     @Override
     public void getFeature(
-            GetFeatureRequest                   request, 
-            StreamObserver<GetFeatureResponse>  responseObserver) 
+            GetFeatureRequest                   request,
+            StreamObserver<GetFeatureResponse>  responseObserver)
     {
         try {
             long featureId = request.getFeatureId();
-        
+
             SzDiagnostic diagnostic = this.getEnvironment().getDiagnostic();
 
             String result = diagnostic.getFeature(featureId);
 
-            GetFeatureResponse response
-                = GetFeatureResponse.newBuilder()
-                    .setResult(result).build();
+            GetFeatureResponse response = GetFeatureResponse.newBuilder()
+                                                            .setResult(result)
+                                                            .build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
@@ -116,14 +112,14 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzDiagnostic#getRepositoryInfo()} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
     @Override
     public void getRepositoryInfo(
             GetRepositoryInfoRequest                    request,
-            StreamObserver<GetRepositoryInfoResponse>   responseObserver) 
+            StreamObserver<GetRepositoryInfoResponse>   responseObserver)
     {
         try {
             SzDiagnostic diagnostic = this.getEnvironment().getDiagnostic();
@@ -132,11 +128,11 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
 
             GetRepositoryInfoResponse response
                 = GetRepositoryInfoResponse.newBuilder()
-                    .setResult(result).build();
+                                           .setResult(result)
+                                           .build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
@@ -146,14 +142,14 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzDiagnostic#purgeRepository()} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
     @Override
     public void purgeRepository(
             PurgeRepositoryRequest                  request,
-            StreamObserver<PurgeRepositoryResponse> responseObserver) 
+            StreamObserver<PurgeRepositoryResponse> responseObserver)
     {
         try {
             SzDiagnostic diagnostic = this.getEnvironment().getDiagnostic();
@@ -165,7 +161,6 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
@@ -175,14 +170,14 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
      * Implemented to execute the operation using the {@link SzEnvironment} from
      * the associated {@link SzGrpcServer} leveraging the
      * {@link SzEnvironment#reinitialize(long)} method.
-     * 
+     *
      * @param request The gRPC request for the operation.
      * @param responseObserver The {@link StreamObserver} for the response.
      */
     @Override
     public void reinitialize(
-            ReinitializeRequest                     request, 
-            StreamObserver<ReinitializeResponse>    responseObserver) 
+            ReinitializeRequest                     request,
+            StreamObserver<ReinitializeResponse>    responseObserver)
     {
         try {
             long configId = request.getConfigId();
@@ -194,11 +189,8 @@ public class SzGrpcDiagnosticImpl extends SzDiagnosticImplBase
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-
         } catch (Exception e) {
             responseObserver.onError(toStatusRuntimeException(e));
         }
     }
-
-    
 }

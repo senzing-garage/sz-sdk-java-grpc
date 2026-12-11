@@ -5,84 +5,97 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog], [markdownlint],
 and this project adheres to [Semantic Versioning].
 
-## [Unreleased]
+## [1.0.2] - 2026-12-09
 
-### Unreleased Changes/Additions/Fixes
+### Changes/Additions/Fixes in version 1.0.2
 
-Maintenance changes on `main` to clear the dependency-related
-dependabot backlog and address Trivy CVE findings. Not tagged to a
-release; the version bump will happen when Senzing SDK 4.4.0 ships
-and this can be released as 1.0.2.
+Maintenance release: dependency updates (including the latest
+`senzing-commons`, `sz-sdk-auto` and `data-mart-replicator`), Trivy
+CVE fixes, compatibility with Senzing 4.5.0, and adoption of the
+shared Java coding standards. No API changes.
 
 #### Consumer-facing dependency updates (compile/runtime scope)
 
-- Updated `com.fasterxml.jackson/jackson-bom` from 2.21.3 to 2.22.0
-  (addresses GHSA-r7wm-3cxj-wff9 in `jackson-core`, and CVE-2026-54512
-  and CVE-2026-54513 in `jackson-databind`).
-- Updated `io.netty/netty-bom` from 4.2.15.Final to 4.2.16.Final
+- Updated `com.senzing/senzing-commons` from 4.0.1 to 4.0.4.
+- Updated `com.senzing/sz-sdk-auto` from 1.0.1 to 1.1.1.
+- Updated `com.senzing/data-mart-replicator` from 2.0.1 to 2.1.0.
+- Updated the `com.senzing/sz-sdk` minimum version from 4.3.0 to
+  4.4.0.
+- Updated `io.grpc/grpc-bom` from 1.81.0 to 1.85.1.
+- Updated `com.google.protobuf/protobuf-java-util` from 4.35.0 to
+  4.36.2.
+- Updated `com.linecorp.armeria/armeria-bom` from 1.39.0 to 1.42.0.
+- Updated `com.fasterxml.jackson/jackson-bom` from 2.21.3 to 2.22.4
+  (addresses GHSA-r7wm-3cxj-wff9, CVE-2026-89407 and CVE-2026-89425
+  in `jackson-core`, and CVE-2026-54512, CVE-2026-54513,
+  CVE-2026-68497, CVE-2026-91776 and CVE-2026-91777 in
+  `jackson-databind`).
+- Updated `io.netty/netty-bom` from 4.2.15.Final to 4.2.20.Final
   (addresses CVE-2026-59901 in `netty-codec-compression`,
   CVE-2026-55851 in `netty-codec-haproxy`, CVE-2026-55831,
-  CVE-2026-55833, and CVE-2026-56745 in `netty-codec-http`, and
-  CVE-2026-56819 in `netty-codec-http2`).
-- Updated `com.linecorp.armeria/armeria-bom` from 1.39.0 to 1.39.1.
-- Updated `org.xerial/sqlite-jdbc` from 3.53.1.0 to 3.53.2.0.
-- Added a `dependencyManagement` override for
-  `org.postgresql/postgresql` to 42.7.12 to address CVE-2026-54291
-  (SCRAM authentication denial-of-service in pgjdbc). This dependency
-  is brought in transitively by `data-mart-replicator`; the override
-  can be removed once `data-mart-replicator` upgrades postgresql past
-  42.7.11.
-- Updated `com.senzing/sz-sdk` minimum version from 4.4.0 (was
-  4.3.0). Note: this transitional bump anticipates the imminent
-  Senzing SDK 4.4.0 release. Until 4.4.0 is published to Maven
-  Central, builds against `production-v4` will fail to resolve the
-  dependency. `staging-v4` builds resolve correctly against the
-  pre-release SDK.
-- Further updated `com.fasterxml.jackson/jackson-bom` from 2.22.0 to
-  2.22.4 (addresses CVE-2026-89407 and CVE-2026-89425 in
-  `jackson-core`, and CVE-2026-68497, CVE-2026-91776, and
-  CVE-2026-91777 in `jackson-databind`).
-- Further updated `io.netty/netty-bom` from 4.2.16.Final to
-  4.2.20.Final (addresses CVE-2026-75595, an SNI routing bypass in
-  `netty-handler`).
-- Further updated `com.linecorp.armeria/armeria-bom` from 1.39.1 to
-  1.40.0.
+  CVE-2026-55833 and CVE-2026-56745 in `netty-codec-http`,
+  CVE-2026-56819 in `netty-codec-http2`, and CVE-2026-75595, an SNI
+  routing bypass in `netty-handler`).
+- Updated `org.xerial/sqlite-jdbc` from 3.53.1.0 to 3.54.1.0 (matches
+  `senzing-commons` 4.0.4 to satisfy the enforcer
+  `requireUpperBoundDeps` rule).
+- Updated `org.slf4j/slf4j-api` from 2.0.18 to 2.0.20.
+- Updated `org.slf4j/slf4j-simple` from 2.0.18 to 2.0.20.
 - Added a `dependencyManagement` override for `com.google.guava/guava`
   to 33.8.0-jre to address CVE-2026-102554. This dependency is brought
-  in transitively by `grpc-services`. The override also pins
+  in transitively by `grpc-services` (which still brings in 33.6.0-jre
+  as of grpc 1.85.1). The override also pins
   `com.google.errorprone/error_prone_annotations` to 2.52.0 and
   `org.jspecify/jspecify` to 1.0.1 to satisfy the enforcer
   `requireUpperBoundDeps` rule; all three can be removed once
   `grpc-services` brings in guava 33.7.2 or later.
-- Added a `dependencyManagement` override for
-  `com.rabbitmq/amqp-client` to 5.37.0 to address CVE-2026-63337,
-  CVE-2026-69219, and CVE-2026-75516. This dependency is brought in
-  transitively by `data-mart-replicator`; the override can be removed
-  once `data-mart-replicator` upgrades amqp-client past 5.33.1.
+- Added a `dependencyManagement` override for `commons-io/commons-io`
+  to 2.22.0 to satisfy the enforcer `requireUpperBoundDeps` rule.
+  `senzing-commons` brings it in at two versions (2.20.0 via
+  `commons-csv` and 2.22.0 via `commons-configuration2`); the override
+  can be removed once `senzing-commons` aligns them.
+- Updated the transitive `org.postgresql/postgresql` dependency (via
+  `data-mart-replicator`) to 42.7.14, addressing CVE-2026-54291 (SCRAM
+  authentication denial-of-service in pgjdbc).
+- Updated the transitive `com.rabbitmq/amqp-client` dependency (via
+  `data-mart-replicator`) to 5.37.0, addressing CVE-2026-63337,
+  CVE-2026-69219 and CVE-2026-75516.
+- Both of these were first fixed with interim `dependencyManagement`
+  overrides. `data-mart-replicator` 2.1.0 now brings in the same
+  versions directly, so 1.0.2 ships without those two overrides.
+
+#### Test-scope dependency updates
+
+- Updated `org.junit.jupiter/junit-jupiter` from 6.1.0 to 6.1.3.
+- Updated `org.apache.commons/commons-configuration2` from 2.15.0 to
+  2.15.1.
 
 #### sz-sdk-java submodule
 
-- Advanced the `sz-sdk-java` submodule pointer from the 4.3.0 release
-  tag to the current `main` branch (commit `b8c0f7a`) to pick up the
-  modernized JNI layer (`Modernize JNI layer (native error-mapping
-  cutover) (#356)` and `feat(core): move exception code→class mapping
-  into the native layer (#361)`). The prior 4.3.0 test code no longer
-  compiles against the `staging-v4` native library after the JNI
-  modernization.
-- Further advanced the `sz-sdk-java` submodule pointer from `b8c0f7a`
-  to `ed1df66` to pick up `macOS test-JVM libzip fix + GDEV-4364
-  redo-test compat (#375)`. GDEV-4364 makes the engine enqueue a
-  `REPAIR_ENTITY` redo when `deleteRecord()` removes an entity's last
-  observation, which broke the `testCountRedoRecordsZero` and
-  `testGetRedoRecordZero` empty-queue assertions against
-  `staging-v4`; the shared tests now drain those redos first.
-- Further advanced the `sz-sdk-java` submodule pointer from `ed1df66`
-  to `c22225b` to pick up `Update test install check for Senzing
-  4.5.0 config files (#400)`. Senzing 4.5.0 compiles `cfgVariant.json`
-  into `libSz` and no longer installs it, so the shared test
-  harness's `InstallLocations` check failed every test class with
-  `InvalidInstallationException` against `staging-v4`; it now checks
-  for the config files 4.5.0 still installs.
+- Advanced the `sz-sdk-java` submodule pointer from the `4.3.0`
+  release tag to `de29ea5` on `main`. The shared tests compiled from
+  the submodule need these changes to build and pass against current
+  Senzing releases:
+  - The modernized JNI layer (`Modernize JNI layer (native
+    error-mapping cutover) (#356)` and `feat(core): move exception
+    code→class mapping into the native layer (#361)`). The 4.3.0 test
+    code no longer compiles against the `staging-v4` native library.
+  - `macOS test-JVM libzip fix + GDEV-4364 redo-test compat (#375)`.
+    GDEV-4364 makes the engine enqueue a `REPAIR_ENTITY` redo when
+    `deleteRecord()` removes an entity's last observation, which broke
+    the `testCountRedoRecordsZero` and `testGetRedoRecordZero`
+    empty-queue assertions; the shared tests now drain those redos
+    first.
+  - `Update test install check for Senzing 4.5.0 config files (#400)`
+    and `Stop requiring defaultGNRCP.config in the test install check
+    (#418)`. Senzing 4.5.0 compiles `cfgVariant.json` into `libSz` and
+    no longer installs it, so the shared test harness's
+    `InstallLocations` check failed every test class with
+    `InvalidInstallationException`; it now checks only for config
+    files that 4.5.0 still installs.
+  - `Adopt java-coding-standards 0.8.0 and fix javadoc snippet markup
+    (#420)`, along with the submodule's own dependency updates and
+    `SzCoreEnvironment` locking fixes.
 - Loosened the `RUNTIME_SENZING_VERSION` static-block strip regex in
   the `copy-install-utilities` maven-replacer-plugin execution
   (`static \{` → `static\s*\{`) to match the reformatted `static\n{`
@@ -90,13 +103,59 @@ and this can be released as 1.0.2.
   `verify-install-utilities-strip` antrun guardrail flagged the
   mismatch on the initial build attempt.
 
+#### Java coding standards
+
+- Adopted the shared
+  [senzing-garage/java-coding-standards](https://github.com/senzing-garage/java-coding-standards)
+  repo as a git submodule at `.java-coding-standards/` pinned to
+  `0.8.0`, and reformatted all Java sources under `src/` with its
+  tree-sitter formatter (`format_file.py`).
+- The `checkstyle` profile now uses the shared
+  `senzing-checkstyle.xml` and also checks test sources
+  (`includeTestSourceDirectory`). Split one long assertion message
+  literal in the engine tests and removed an unused import so test
+  sources pass the 80-column limit.
+- Removed the copied-in standards artifacts the submodule supersedes:
+  `checkstyle.xml`, `checkstyle-suppressions.xml`,
+  `.claude/java-coding-standards.md`, `.claude/scripts/fix_*.py` and
+  `.vscode/java-formatter.xml`. Project-specific checkstyle
+  suppressions now go in `checkstyle-suppressions-local.xml`.
+- Added the `sz-sdk-java-grpc-faq` MCP server (`.mcp.json`), the
+  `/init-java` slash command, Claude Code format/checkstyle hooks,
+  and VS Code format-on-save and format tasks.
+
 #### Build-only updates
 
-- Updated `org.jacoco/jacoco-maven-plugin` from 0.8.14 to 0.8.15.
+- Updated `org.apache.maven.plugins/maven-compiler-plugin` from 3.15.0
+  to 3.16.0.
+- Updated `org.apache.maven.plugins/maven-surefire-plugin` from 3.5.5
+  to 3.6.1.
+- Updated `org.codehaus.mojo/build-helper-maven-plugin` from 3.6.1 to
+  3.6.2.
+- Updated `org.codehaus.mojo/exec-maven-plugin` from 3.6.3 to 3.6.4.
+- Updated `org.jacoco/jacoco-maven-plugin` from 0.8.14 to 0.8.16.
 - Updated `com.github.spotbugs/spotbugs-maven-plugin` from 4.9.8.3 to
-  4.9.8.4, and then to 4.10.3.0.
+  4.10.5.0.
 - Updated `org.sonatype.central/central-publishing-maven-plugin` from
-  0.10.0 to 0.11.0.
+  0.10.0 to 0.12.0.
+- Updated `actions/cache` GitHub Action from `v5.0.5` to `v6.1.0`.
+- Updated `actions/checkout` GitHub Action from `v6.0.2` to `v7.0.1`
+  across all workflows.
+- Updated `actions/create-github-app-token` GitHub Action from `v3.2.0`
+  to `v3.3.0` across all workflows.
+- Updated `actions/setup-java` GitHub Action from `v5.2.0` to `v6.1.0`.
+- Updated `madrapps/jacoco-report` GitHub Action from `v1.7.2` to
+  `v1.8.0`.
+- Skipped `**/pom.xml` in the super-linter Trivy configuration to
+  avoid Maven Central rate limiting (HTTP 429) during linting; the
+  dedicated Trivy dependency-scan workflow still scans Maven
+  dependencies.
+- Migrated `.github/renovate.json` from the deprecated
+  `matchPackagePrefixes` to `matchPackageNames`.
+- Grouped `org.slf4j:*` Maven updates in Dependabot so `slf4j-api` and
+  `slf4j-simple` are always bumped together.
+- Updated the Dockerfile `REFRESHED_AT` to 2026-12-09 and `Version`
+  labels to 1.0.2.
 
 ## [1.0.1] - 2026-06-19
 

@@ -5,21 +5,17 @@ import com.senzing.sdk.SzConfigManager;
 import com.senzing.sdk.SzConfigurationException;
 import com.senzing.sdk.SzException;
 import com.senzing.sdk.SzReplaceConflictException;
-
 import com.senzing.sdk.grpc.proto.SzConfigGrpc;
 import com.senzing.sdk.grpc.proto.SzConfigManagerGrpc;
-
 import static com.senzing.sdk.grpc.proto.SzConfigGrpc.*;
 import static com.senzing.sdk.grpc.proto.SzConfigProto.*;
 import static com.senzing.sdk.grpc.proto.SzConfigManagerGrpc.*;
 import static com.senzing.sdk.grpc.proto.SzConfigManagerProto.*;
-
 import io.grpc.Channel;
-
 import static com.senzing.sdk.core.SzCoreUtilities.createConfigComment;
 
 /**
- * The gRPC implementation of {@link SzConfigManager}. 
+ * The gRPC implementation of {@link SzConfigManager}.
  */
 public class SzGrpcConfigManager implements SzConfigManager
 {
@@ -40,13 +36,13 @@ public class SzGrpcConfigManager implements SzConfigManager
 
     /**
      * Package-access constructor.
-     * 
+     *
      * @param environment the {@link SzGrpcEnvironment} with which to construct.
      */
     protected SzGrpcConfigManager(SzGrpcEnvironment environment)
     {
         this.env = environment;
-        
+
         Channel channel = this.env.getChannel();
 
         this.blockingStub = SzConfigManagerGrpc.newBlockingStub(channel);
@@ -54,11 +50,11 @@ public class SzGrpcConfigManager implements SzConfigManager
     }
 
     /**
-     * Gets the underlying {@link SzConfigManagerBlockingStub}
-     * for this instance.
+     * Gets the underlying
+     * {@link SzConfigManagerBlockingStub} for this instance.
      *
-     * @return The underlying {@link SzConfigManagerBlockingStub}
-     *         for this instance.
+     * @return The underlying {@link SzConfigManagerBlockingStub} for this
+     *         instance.
      */
     protected SzConfigManagerBlockingStub getBlockingStub()
     {
@@ -67,7 +63,7 @@ public class SzGrpcConfigManager implements SzConfigManager
 
     /**
      * Gets the underlying {@link SzConfigBlockingStub} for this instance.
-     * 
+     *
      * @return The underlying {@link SzConfigBlockingStub} for this instance.
      */
     SzConfigBlockingStub getConfigBlockingStub()
@@ -88,14 +84,14 @@ public class SzGrpcConfigManager implements SzConfigManager
         return this.env.execute(() -> {
             GetTemplateConfigRequest request
                 = GetTemplateConfigRequest.newBuilder().build();
-            
+
             GetTemplateConfigResponse response
                 = this.getBlockingStub().getTemplateConfig(request);
 
             String configDef = response.getResult();
 
             return new SzGrpcConfig(this.env, configDef);
-        });      
+        });
     }
 
     /**
@@ -106,14 +102,14 @@ public class SzGrpcConfigManager implements SzConfigManager
      */
     @Override
     public SzConfig createConfig(String configDefinition)
-        throws SzException 
+        throws SzException
     {
         return this.env.execute(() -> {
             VerifyConfigRequest request
                 = VerifyConfigRequest.newBuilder()
                                      .setConfigDefinition(configDefinition)
                                      .build();
-            
+
             VerifyConfigResponse response
                 = this.getConfigBlockingStub().verifyConfig(request);
 
@@ -126,9 +122,9 @@ public class SzGrpcConfigManager implements SzConfigManager
                 throw new SzConfigurationException(
                     "Configuration is not valid");
             }
-            
+
             return new SzGrpcConfig(this.env, configDefinition);
-        });      
+        });
     }
 
     /**
@@ -142,17 +138,17 @@ public class SzGrpcConfigManager implements SzConfigManager
         throws SzException
     {
         return this.env.execute(() -> {
-            GetConfigRequest request
-                = GetConfigRequest.newBuilder()
-                    .setConfigId(configId).build();
-            
+            GetConfigRequest request = GetConfigRequest.newBuilder()
+                                                       .setConfigId(configId)
+                                                       .build();
+
             GetConfigResponse response
                 = this.getBlockingStub().getConfig(request);
 
             String configDef = response.getResult();
 
             return new SzGrpcConfig(this.env, configDef);
-        });      
+        });
     }
 
     /**
@@ -162,8 +158,8 @@ public class SzGrpcConfigManager implements SzConfigManager
      * {@inheritDoc}
      */
     @Override
-    public long registerConfig(String configDefinition, String configComment) 
-        throws SzException 
+    public long registerConfig(String configDefinition, String configComment)
+        throws SzException
     {
         return this.env.execute(() -> {
             RegisterConfigRequest.Builder builder
@@ -173,12 +169,12 @@ public class SzGrpcConfigManager implements SzConfigManager
                 builder.setConfigComment(configComment);
             }
             RegisterConfigRequest request = builder.build();
-            
+
             RegisterConfigResponse response
                 = this.getBlockingStub().registerConfig(request);
 
             return response.getResult();
-        });      
+        });
     }
 
     /**
@@ -188,22 +184,23 @@ public class SzGrpcConfigManager implements SzConfigManager
      * {@inheritDoc}
      */
     @Override
-    public long registerConfig(String configDefinition) 
-        throws SzException 
+    public long registerConfig(String configDefinition)
+        throws SzException
     {
         return this.env.execute(() -> {
             String configComment = createConfigComment(configDefinition);
 
             RegisterConfigRequest request
                 = RegisterConfigRequest.newBuilder()
-                    .setConfigDefinition(configDefinition)
-                    .setConfigComment(configComment).build();
-            
+                                       .setConfigDefinition(configDefinition)
+                                       .setConfigComment(configComment)
+                                       .build();
+
             RegisterConfigResponse response
                 = this.getBlockingStub().registerConfig(request);
 
             return response.getResult();
-        });      
+        });
     }
 
     /**
@@ -220,12 +217,12 @@ public class SzGrpcConfigManager implements SzConfigManager
 
             GetConfigRegistryRequest request
                 = GetConfigRegistryRequest.newBuilder().build();
-            
+
             GetConfigRegistryResponse response
                 = this.getBlockingStub().getConfigRegistry(request);
 
             return response.getResult();
-        });      
+        });
     }
 
     /**
@@ -241,12 +238,12 @@ public class SzGrpcConfigManager implements SzConfigManager
         return this.env.execute(() -> {
             GetDefaultConfigIdRequest request
                 = GetDefaultConfigIdRequest.newBuilder().build();
-            
+
             GetDefaultConfigIdResponse response
                 = this.getBlockingStub().getDefaultConfigId(request);
 
             return response.getResult();
-        });  
+        });
     }
 
     /**
@@ -257,16 +254,17 @@ public class SzGrpcConfigManager implements SzConfigManager
      * {@inheritDoc}
      */
     @Override
-    public void replaceDefaultConfigId(long currentDefaultConfigId, 
+    public void replaceDefaultConfigId(long currentDefaultConfigId,
                                        long newDefaultConfigId)
-            throws SzReplaceConflictException, SzException 
+        throws SzReplaceConflictException, SzException
     {
         this.env.execute(() -> {
             ReplaceDefaultConfigIdRequest request
                 = ReplaceDefaultConfigIdRequest.newBuilder()
                     .setCurrentDefaultConfigId(currentDefaultConfigId)
-                    .setNewDefaultConfigId(newDefaultConfigId).build();
-            
+                    .setNewDefaultConfigId(newDefaultConfigId)
+                    .build();
+
             ReplaceDefaultConfigIdResponse response
                 = this.getBlockingStub().replaceDefaultConfigId(request);
 
@@ -287,8 +285,9 @@ public class SzGrpcConfigManager implements SzConfigManager
         this.env.execute(() -> {
             SetDefaultConfigIdRequest request
                 = SetDefaultConfigIdRequest.newBuilder()
-                    .setConfigId(configId).build();
-            
+                                           .setConfigId(configId)
+                                           .build();
+
             SetDefaultConfigIdResponse response
                 = this.getBlockingStub().setDefaultConfigId(request);
 
@@ -304,20 +303,21 @@ public class SzGrpcConfigManager implements SzConfigManager
      * {@inheritDoc}
      */
     @Override
-    public long setDefaultConfig(String configDefinition, String configComment) 
-        throws SzException 
+    public long setDefaultConfig(String configDefinition, String configComment)
+        throws SzException
     {
         return this.env.execute(() -> {
             SetDefaultConfigRequest request
                 = SetDefaultConfigRequest.newBuilder()
-                    .setConfigDefinition(configDefinition)
-                    .setConfigComment(configComment).build();
-            
+                                         .setConfigDefinition(configDefinition)
+                                         .setConfigComment(configComment)
+                                         .build();
+
             SetDefaultConfigResponse response
                 = this.getBlockingStub().setDefaultConfig(request);
 
             return response.getResult();
-        });      
+        });
     }
 
     /**
@@ -336,13 +336,14 @@ public class SzGrpcConfigManager implements SzConfigManager
 
             SetDefaultConfigRequest request
                 = SetDefaultConfigRequest.newBuilder()
-                    .setConfigDefinition(configDefinition)
-                    .setConfigComment(configComment).build();
-            
+                                         .setConfigDefinition(configDefinition)
+                                         .setConfigComment(configComment)
+                                         .build();
+
             SetDefaultConfigResponse response
                 = this.getBlockingStub().setDefaultConfig(request);
 
             return response.getResult();
-        });      
-    }    
+        });
+    }
 }
