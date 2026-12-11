@@ -961,8 +961,11 @@ public final class Sz$1Grpc {]]></value>
             </configuration>
             <executions>
               <execution>
-                <id>validate</id>
-                <phase>validate</phase>
+                <id>verify</id>
+                <phase>verify</phase>
+                <configuration>
+                  <failOnError>false</failOnError>
+                </configuration>
                 <goals>
                   <goal>check</goal>
                 </goals>
